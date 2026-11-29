@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { db } from '../lib/database';
 
@@ -8,6 +9,7 @@ type Stage = 'idle' | 'checking' | 'pro' | 'slow';
  * is confirmed by Paystack's webhook a moment later, so this watches until the plan switches to Pro.
  */
 export default function ProWelcomeBanner() {
+  const { t } = useTranslation();
   const [stage, setStage] = useState<Stage>('idle');
 
   useEffect(() => {
@@ -37,15 +39,15 @@ export default function ProWelcomeBanner() {
   // Leave the good news on screen for a few seconds, then tidy away.
   useEffect(() => {
     if (stage !== 'pro' && stage !== 'slow') return;
-    const t = setTimeout(() => setStage('idle'), 7000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setStage('idle'), 7000);
+    return () => clearTimeout(timer);
   }, [stage]);
 
   if (stage === 'idle') return null;
   const text =
-    stage === 'checking' ? 'Payment received. Switching on Pro…'
-    : stage === 'pro' ? "You're Pro! 100 credits are ready."
-    : 'Payment received. Pro switches on within a minute. Reopen the page if you do not see it.';
+    stage === 'checking' ? t('plan.bannerChecking')
+    : stage === 'pro' ? t('plan.bannerPro')
+    : t('plan.bannerSlow');
   return (
     <div role="status" className="fixed top-3 left-1/2 z-[110] max-w-[92vw] -translate-x-1/2 rounded-full border border-[#FFD43B]/60 bg-black/90 px-4 py-2 text-center text-sm font-bold text-white shadow-lg">
       {text}

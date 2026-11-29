@@ -1,3 +1,4 @@
+import i18n, { currentLocale } from '../i18n';
 import { supabase } from './supabase';
 import type { TrialType } from '../types';
 
@@ -100,7 +101,7 @@ export function formatCredits(n: number): string {
 export function creditCostLabel(minutes: number): string {
   const cost = CREDIT_COSTS[minutes];
   if (cost === undefined) return '';
-  return `${formatCredits(cost)} ${cost === 1 ? 'credit' : 'credits'}`;
+  return i18n.t('credits.cost', { count: cost, n: formatCredits(cost) });
 }
 
 /** Whether this plan can't start the option. Unknown status (offline) or credits switched off locks nothing: the server decides. */
@@ -115,22 +116,22 @@ export function isLocked(status: CreditStatus | null, option: { minutes?: number
 export function creditsLeftLabel(status: CreditStatus | null): string {
   if (!status || !status.enforced) return '';
   const left = formatCredits(status.remaining);
-  const word = status.remaining === 1 ? 'credit' : 'credits';
-  if (status.tier === 'guest') return `${left} of ${formatCredits(status.allowance + status.bonus)} ${word} left`;
-  if (status.tier === 'pro') return `${left} ${word} left this month`;
-  return `${left} ${word} left today`;
+  const count = status.remaining;
+  if (status.tier === 'guest') return i18n.t('credits.leftGuest', { count, left, total: formatCredits(status.allowance + status.bonus) });
+  if (status.tier === 'pro') return i18n.t('credits.leftPro', { count, left });
+  return i18n.t('credits.leftFree', { count, left });
 }
 
 /** When the allowance comes back, in words: "in 3 hours", "in 40 minutes", "tomorrow". */
 export function comesBackText(resetsAt: string | null | undefined, now: Date = new Date()): string {
   if (!resetsAt) return '';
   const ms = new Date(resetsAt).getTime() - now.getTime();
-  if (!Number.isFinite(ms) || ms <= 0) return 'soon';
+  if (!Number.isFinite(ms) || ms <= 0) return i18n.t('credits.soon');
   const minutes = Math.ceil(ms / 60000);
-  if (minutes < 60) return `in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  if (minutes < 60) return i18n.t('credits.inMinutes', { count: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 36) return `in ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-  return `on ${new Date(resetsAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  if (hours < 36) return i18n.t('credits.inHours', { count: hours });
+  return i18n.t('credits.onDate', { date: new Date(resetsAt).toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric' }) });
 }
 
 export interface StartTrialAdvice {
@@ -150,28 +151,28 @@ export function adviceFor(result: StartTrialResult, now: Date = new Date()): Sta
   const guest = failure.tier === 'guest';
   switch (failure.error) {
     case 'duration_locked':
-      return { title: 'PRO TRIALS', message: 'The 20 and 30 minute trials are part of Pro, along with jury trials, hard and famous cases and 100 credits a month.', canUpgrade: !guest, needsAccount: guest };
+      return { title: i18n.t('credits.durationTitle'), message: i18n.t('credits.durationMsg'), canUpgrade: !guest, needsAccount: guest };
     case 'jury_locked':
-      return { title: 'JURY TRIALS ARE PRO', message: 'Pick your jurors and persuade 12 citizens. Jury trials come with Pro, along with longer trials and 100 credits a month.', canUpgrade: !guest, needsAccount: guest };
+      return { title: i18n.t('credits.juryTitle'), message: i18n.t('credits.juryMsg'), canUpgrade: !guest, needsAccount: guest };
     case 'case_locked':
-      return { title: 'PRO CASES', message: 'Hard and famous cases come with Pro, along with jury trials, longer trials and 100 credits a month.', canUpgrade: !guest, needsAccount: guest };
+      return { title: i18n.t('credits.caseTitle'), message: i18n.t('credits.caseMsg'), canUpgrade: !guest, needsAccount: guest };
     case 'no_credits': {
-      if (guest) return { title: 'OUT OF CREDITS', message: 'You have used your guest credits. Create a free account to get 2 credits every day.', canUpgrade: false, needsAccount: true };
+      if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest'), canUpgrade: false, needsAccount: true };
       const back = comesBackText(failure.resets_at, now);
-      const needs = failure.cost !== undefined ? `This trial needs ${formatCredits(failure.cost)}, you have ${formatCredits(failure.remaining ?? 0)}. ` : '';
+      const needs = failure.cost !== undefined ? i18n.t('credits.needs', { cost: creditCostLabel2(failure.cost), have: formatCredits(failure.remaining ?? 0) }) : '';
       return {
-        title: 'OUT OF CREDITS',
+        title: i18n.t('credits.outTitle'),
         message: failure.tier === 'pro'
-          ? `${needs}Your credits renew ${back || 'soon'}.`
-          : `${needs}Your free credits come back ${back || 'tomorrow'}, or go Pro for 100 credits a month.`,
+          ? i18n.t('credits.outPro', { needs, back: back || i18n.t('credits.soon') })
+          : i18n.t('credits.outFree', { needs, back: back || i18n.t('credits.tomorrow') }),
         canUpgrade: failure.tier !== 'pro',
         needsAccount: false
       };
     }
     case 'not_signed_in':
-      return { title: 'SIGN IN', message: 'Please sign in to start a trial.', canUpgrade: false, needsAccount: false };
+      return { title: i18n.t('credits.signInTitle'), message: i18n.t('credits.signInMsg'), canUpgrade: false, needsAccount: false };
     default:
-      return { title: "COULDN'T START", message: "We couldn't check your credits just now. Please try again in a moment.", canUpgrade: false, needsAccount: false };
+      return { title: i18n.t('credits.cantTitle'), message: i18n.t('credits.cantMsg'), canUpgrade: false, needsAccount: false };
   }
 }
 
@@ -211,4 +212,9 @@ export async function startProCheckout(): Promise<CheckoutResult> {
 export async function openManageSubscription(): Promise<string | null> {
   const { data } = await supabase.functions.invoke('paystack-manage', { body: {} });
   return data && typeof data.url === 'string' ? data.url : null;
+}
+
+/** "1.5 credits", used inside a sentence. */
+function creditCostLabel2(cost: number): string {
+  return i18n.t('credits.cost', { count: cost, n: formatCredits(cost) });
 }
