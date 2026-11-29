@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { ArrowLeft, X, Feather, Scale as ScaleIcon, Flame, Check } from 'lucide-react';
 import HeroBackground from './HeroBackground';
 import AvatarCreator from './AvatarCreator';
+import PlanCard from './PlanCard';
 import { savePublicProfile } from '../lib/publicProfile';
 import AvatarFace from './AvatarFace';
 import { getUserAvatar } from '../lib/avatars';
@@ -160,6 +161,9 @@ export default function Settings({ userId, userProfile, onBack, onProfileUpdated
           </div>
           <p className="mt-3 text-xs text-white/50">{t('settings.difficulty.note')}</p>
         </div>
+
+        {/* Plan and credits (hidden while credits are switched off) */}
+        <PlanCard onCreateAccount={onSaveProgress} />
 
         {/* Nickname */}
         <div className={PANEL}>
