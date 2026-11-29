@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { newlineOnTab } from './textareaKeys';
+import { newlineOnTab, tabsToNewlines } from './textareaKeys';
 
 function key(over: Partial<Parameters<typeof newlineOnTab>[0]> = {}, sel = [5, 5]) {
   return {
@@ -42,5 +42,26 @@ describe('newlineOnTab', () => {
     expect(newlineOnTab(key({ key: 'Enter' }), 'Hello', setValue)).toBeNull();
     expect(newlineOnTab(key({ ctrlKey: true }), 'Hello', setValue)).toBeNull();
     expect(setValue).not.toHaveBeenCalled();
+  });
+});
+
+describe('tabsToNewlines (phone keyboards that type a tab character)', () => {
+  it('turns typed tabs into new lines and keeps the cursor', () => {
+    const setValue = vi.fn();
+    const setSelectionRange = vi.fn();
+    tabsToNewlines({ target: { value: 'Hello\tWorld', selectionStart: 6, setSelectionRange } }, setValue);
+    expect(setValue).toHaveBeenCalledWith('Hello\nWorld');
+  });
+
+  it('passes ordinary text straight through', () => {
+    const setValue = vi.fn();
+    tabsToNewlines({ target: { value: 'Hello', selectionStart: 5 } }, setValue);
+    expect(setValue).toHaveBeenCalledWith('Hello');
+  });
+
+  it('handles several tabs, including pasted text', () => {
+    const setValue = vi.fn();
+    tabsToNewlines({ target: { value: 'a\tb\tc', selectionStart: 5 } }, setValue);
+    expect(setValue).toHaveBeenCalledWith('a\nb\nc');
   });
 });

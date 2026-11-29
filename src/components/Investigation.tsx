@@ -1,4 +1,4 @@
-import { newlineOnTab } from '../lib/textareaKeys';
+import { newlineOnTab, tabsToNewlines } from '../lib/textareaKeys';
 import { Trans, useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from 'react';
 import GameTip from './GameTip';
@@ -334,7 +334,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
               <div className="relative flex-1">
                 <textarea
                   value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
+                  onChange={(e) => tabsToNewlines(e, setQuestion)}
                   onKeyDown={(e) => {
                     if (newlineOnTab(e, question, setQuestion) !== null) return;
                     if (e.key === 'Enter' && !e.shiftKey) {

@@ -23,3 +23,23 @@ export function newlineOnTab(
   requestAnimationFrame(() => el.setSelectionRange?.(start + 1, start + 1));
   return next;
 }
+
+/**
+ * Phone keyboards that have a Tab key type a tab character instead of sending a Tab key press.
+ * Run every change through this so those tabs become new lines too, with the cursor kept in place.
+ */
+export function tabsToNewlines(
+  e: { target: { value: string; selectionStart: number | null; setSelectionRange?: HTMLTextAreaElement['setSelectionRange'] } },
+  setValue: (next: string) => void
+): void {
+  const raw = e.target.value;
+  if (!raw.includes('\t')) {
+    setValue(raw);
+    return;
+  }
+  const caret = e.target.selectionStart ?? raw.length;
+  const el = e.target;
+  setValue(raw.replace(/\t/g, '\n'));
+  // a tab and a new line are both one character, so the cursor stays where it was
+  requestAnimationFrame(() => el.setSelectionRange?.(caret, caret));
+}
