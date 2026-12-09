@@ -1,0 +1,13 @@
+{
+  // Courtroom Gambit on Cloudflare Workers (static site). A brand-new Worker of its own:
+  // it shares no storage, databases or settings with any other project in the account.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "courtroom-gambit",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./dist",
+    // The game is a single-page app (/watch, /share/... etc. are handled in the browser),
+    // so any address that isn't a real file must open index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
