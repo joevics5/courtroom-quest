@@ -6,7 +6,7 @@ import i18n from '../i18n';
  * can accept the challenge: no email addresses involved. The link carries the challenge's id,
  * which is an unguessable uuid, so the link itself is the invitation.
  *
- *   https://courtroomquest.app/?challenge=<uuid>
+ *   https://www.courtroomgambit.app/?challenge=<uuid>
  *
  * If the person opening it is not signed in yet, the id is remembered while they sign in (or play
  * as a guest) and the accept screen is shown right after.

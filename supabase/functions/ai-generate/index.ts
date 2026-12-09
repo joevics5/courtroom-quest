@@ -4,7 +4,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// Optional: set ALLOWED_ORIGINS (comma separated, e.g. "https://courtroom-quest.vercel.app")
+// Optional: set ALLOWED_ORIGINS (comma separated, e.g. "https://www.courtroomgambit.app")
 // as a Supabase secret to lock browsers to your site. Unset = any origin.
 // Real protection is the sign-in + per-user quota below, not CORS.
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);

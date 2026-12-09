@@ -2,7 +2,7 @@
 // The player has to have a real account (an email), because Paystack needs one and the receipt goes there.
 //
 // Secrets to set:  PAYSTACK_SECRET_KEY, PAYSTACK_PRO_PLAN_CODE, and optionally SITE_URL (where Paystack sends the
-// player back to, e.g. https://courtroom-quest.vercel.app) and ALLOWED_ORIGINS.
+// player back to, e.g. https://www.courtroomgambit.app) and ALLOWED_ORIGINS.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 

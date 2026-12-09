@@ -7,8 +7,8 @@ It runs as its own Worker named `courtroom-gambit` (see `wrangler.jsonc`) and sh
 1. Workers & Pages -> Create -> Import a repository -> `joevics5/courtroom-quest`. Production branch: `main`.
 2. Project name: `courtroom-gambit`.
 3. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
-4. Build variables: `VITE_SITE_URL` = the final address (for example `https://courtroom-gambit.<your-subdomain>.workers.dev`,
-   or your own domain once attached) and `NODE_VERSION` = `22`.
+4. Build variables: `VITE_SITE_URL` = the final address (`https://www.courtroomgambit.app`;
+   also add `courtroomgambit.app` as a second custom domain) and `NODE_VERSION` = `22`.
    `VITE_SITE_URL` fills the share-preview tags; it is only filled in automatically on Vercel.
 5. Optional: Settings -> Domains -> add a custom domain.
 

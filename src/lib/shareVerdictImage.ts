@@ -1,7 +1,7 @@
 import i18n from '../i18n';
 /** The verdict card people share: a fixed template with the case details dropped into it, drawn on a canvas. */
 
-export const SHARE_CAPTION = 'Can you do better? >> Play Courtroom Gambit www.courtroomquest.app';
+export const SHARE_CAPTION = 'Can you do better? >> Play Courtroom Gambit www.courtroomgambit.app';
 
 export interface VerdictCardInfo {
   won: boolean;
@@ -164,7 +164,7 @@ export async function renderVerdictCard(info: VerdictCardInfo): Promise<Blob> {
   // footer inside the card
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = `500 28px ${BODY_FONT}`;
-  ctx.fillText('courtroomquest.app', W / 2, 1272);
+  ctx.fillText('courtroomgambit.app', W / 2, 1272);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Could not create image'))), 'image/png');
