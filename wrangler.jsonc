@@ -3,6 +3,11 @@
   // it shares no storage, databases or settings with any other project in the account.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "courtroom-gambit",
+  // Attach the www address to this Worker (creates its DNS record and certificate on deploy).
+  // The bare courtroomgambit.app is already attached in the dashboard and redirects to www.
+  "routes": [
+    { "pattern": "www.courtroomgambit.app", "custom_domain": true }
+  ],
   "compatibility_date": "2026-12-09",
   "assets": {
     "directory": "./dist",
