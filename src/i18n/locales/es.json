@@ -69,7 +69,15 @@
       "cancel": "CANCELAR"
     },
     "terms": "Términos de uso (en inglés)",
-    "privacy": "Política de privacidad (en inglés)"
+    "privacy": "Política de privacidad (en inglés)",
+    "voice": {
+      "heading": "VOZ",
+      "hint": "Voz para la sala de audiencias en {{language}}. Las voces vienen de tu dispositivo o navegador.",
+      "none": "Este dispositivo no tiene una voz en {{language}} instalada, así que el juego usará la voz predeterminada de tu navegador para este idioma. Puedes añadir una en los ajustes de voz o idioma de tu dispositivo.",
+      "auto": "Automática (recomendada)",
+      "test": "Reproducir una muestra",
+      "sample": "Orden en la sala. Se abre la audiencia."
+    }
   },
   "common": {
     "settings": "Ajustes",

@@ -69,7 +69,15 @@
       "cancel": "CANCEL"
     },
     "terms": "Terms of Use",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "voice": {
+      "heading": "VOICE",
+      "hint": "Voice for the courtroom in {{language}}. Voices come from your device or browser.",
+      "none": "This device has no {{language}} voice installed, so the game will use your browser's default voice for it. You can add one in your device's speech or language settings.",
+      "auto": "Automatic (recommended)",
+      "test": "Play a sample",
+      "sample": "Order in the court. The trial is now in session."
+    }
   },
   "common": {
     "settings": "Settings",

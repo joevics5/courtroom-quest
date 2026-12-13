@@ -5,6 +5,7 @@ class FakeUtterance {
   pitch = 1;
   rate = 1;
   voice: unknown = null;
+  lang = '';
   onend: (() => void) | null = null;
   onerror: (() => void) | null = null;
   constructor(text: string) {
@@ -13,6 +14,8 @@ class FakeUtterance {
 }
 
 let queue: FakeUtterance[] = [];
+let voices: unknown[] = [];
+const v = (name: string, lang: string, extra: object = {}) => ({ name, lang, voiceURI: name, localService: true, default: false, ...extra });
 const synth = {
   speak: vi.fn((u: FakeUtterance) => void queue.push(u)),
   // like a real browser: cancelling makes the interrupted line report an error
@@ -21,7 +24,7 @@ const synth = {
     queue = [];
     pending.forEach(u => u.onerror?.());
   }),
-  getVoices: () => [],
+  getVoices: (): unknown[] => voices,
   speaking: false,
   onvoiceschanged: null
 };
@@ -34,6 +37,7 @@ async function load() {
 describe('courtroom speech', () => {
   beforeEach(() => {
     queue = [];
+    voices = [];
     synth.speak.mockClear();
     synth.cancel.mockClear();
     window.localStorage.clear();
@@ -171,5 +175,62 @@ describe('courtroom speech', () => {
     expect(synth.cancel).toHaveBeenCalledTimes(1);
     expect(counselEnd).not.toHaveBeenCalled();
     expect(queue.map(u => u.text)).toEqual(['Thank you, counsel. Please be seated.']);
+  });
+
+  describe('language and voice choice', () => {
+    async function loadIn(lang: string) {
+      window.localStorage.setItem('cq-lang', lang);
+      const mod = await load();
+      await (await import('../i18n')).i18nReady; // the chosen language loads asynchronously
+      const { enterSpeechScope } = mod;
+      enterSpeechScope();
+      return mod;
+    }
+
+    it('uses only voices of the game language, never another language\'s', async () => {
+      voices = [v('Alice', 'it-IT'), v('Daniel', 'en-GB'), v('Paulina', 'es-MX'), v('Jorge', 'es-ES')];
+      const { speakAs } = await loadIn('es');
+      speakAs('judge', 'Orden en la sala.');
+      const u = queue[0] as FakeUtterance & { voice: { lang: string } };
+      expect(u.voice.lang.startsWith('es')).toBe(true);
+      expect(u.lang.startsWith('es')).toBe(true);
+    });
+
+    it('English players get English voices', async () => {
+      voices = [v('Alice', 'it-IT'), v('Paulina', 'es-MX'), v('Daniel', 'en-GB')];
+      const { speakAs } = await loadIn('en');
+      speakAs('judge', 'Order in the court.');
+      expect((queue[0] as FakeUtterance & { voice: { name: string } }).voice.name).toBe('Daniel');
+    });
+
+    it('with no voice for the language it sets the language and lets the browser choose', async () => {
+      voices = [v('Alice', 'it-IT'), v('Daniel', 'en-GB')];
+      const { speakAs } = await loadIn('es');
+      speakAs('judge', 'Orden en la sala.');
+      const u = queue[0] as FakeUtterance;
+      expect(u.voice).toBeNull();
+      expect(u.lang.startsWith('es')).toBe(true);
+    });
+
+    it('uses the player\'s pick, and falls back to automatic when it is no longer installed', async () => {
+      voices = [v('Paulina', 'es-MX'), v('Jorge', 'es-ES')];
+      const { speakAs, setPreferredVoiceURI } = await loadIn('es');
+      setPreferredVoiceURI('Jorge');
+      speakAs('witness', 'Sí.');
+      expect((queue[0] as FakeUtterance & { voice: { name: string } }).voice.name).toBe('Jorge');
+      queue = [];
+      setPreferredVoiceURI('Gone');
+      speakAs('witness', 'Sí.');
+      expect((queue[0] as FakeUtterance & { voice: { lang: string } }).voice.lang.startsWith('es')).toBe(true);
+    });
+
+    it('never offers a pick from another language', async () => {
+      voices = [v('Alice', 'it-IT'), v('Paulina', 'es-MX')];
+      const { getVoiceOptions, setPreferredVoiceURI, speakAs } = await loadIn('es');
+      expect(getVoiceOptions().map(o => o.name)).toEqual(['Paulina']);
+      setPreferredVoiceURI('Alice');
+      speakAs('judge', 'Orden.');
+      expect((queue[0] as FakeUtterance & { voice: { name: string } }).voice.name).toBe('Paulina');
+    });
   });
 });

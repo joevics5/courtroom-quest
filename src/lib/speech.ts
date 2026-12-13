@@ -8,7 +8,14 @@
  * regardless of voice count, and additionally picks a genuinely
  * different SpeechSynthesisVoice when more than one is available, for
  * real timbre distinction on top of the pitch/rate difference.
+ *
+ * Language: voices are always matched to the game's current language (taken from
+ * src/i18n/languages.ts, so a new language needs no change here). Only voices of that language
+ * are used; the player can pick one in Settings; with none installed the browser's own default
+ * for that language is used.
  */
+
+import { currentLocale } from '../i18n';
 
 export type VoiceRole = 'judge' | 'counsel' | 'witness' | 'recorder';
 
@@ -125,17 +132,123 @@ export function enterSpeechScope(): () => void {
 
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
+let voicesVersion = 0;
+const voiceListeners = new Set<() => void>();
+
+function notifyVoices() {
+  voicesVersion += 1;
+  voiceListeners.forEach(l => l());
+}
 
 function refreshVoices() {
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  if (speechAvailable()) {
     cachedVoices = window.speechSynthesis.getVoices();
+    notifyVoices();
   }
 }
 
-if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  refreshVoices();
+if (speechAvailable()) {
+  cachedVoices = window.speechSynthesis.getVoices();
   // Voices often load asynchronously after page load in Chrome.
   window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+/** For useSyncExternalStore: changes whenever the installed voices or the player's voice choice change. */
+export function subscribeVoices(listener: () => void): () => void {
+  voiceListeners.add(listener);
+  return () => voiceListeners.delete(listener);
+}
+export function getVoicesVersion(): number {
+  return voicesVersion;
+}
+
+// ---------------------------------------------------------------------------
+// Language and voice choice
+// ---------------------------------------------------------------------------
+
+const norm = (tag: string) => tag.replace(/_/g, '-').toLowerCase();
+const baseOf = (tag: string) => norm(tag).split('-')[0];
+
+/**
+ * The speech language tag for the game's current language, e.g. 'es-419'. A language without a
+ * region ('en') borrows the browser's region when it is the same language ('en-NG'), so players
+ * hear and are heard in their own accent.
+ */
+export function speechTag(): string {
+  const tag = currentLocale();
+  if (tag.includes('-')) return tag;
+  const nav = typeof navigator !== 'undefined' ? navigator.language : '';
+  return nav && baseOf(nav) === baseOf(tag) ? nav : tag;
+}
+
+interface RankedVoice {
+  voice: SpeechSynthesisVoice;
+  /** How well the voice's region matches (exact tag, or the browser's own region). */
+  tier: number;
+  score: number;
+}
+
+/** Installed voices in the given language, best first. */
+function rankVoices(tag: string): RankedVoice[] {
+  const base = baseOf(tag);
+  const want = norm(tag);
+  const nav = typeof navigator !== 'undefined' && navigator.language ? norm(navigator.language) : '';
+  return cachedVoices
+    .filter(v => v.lang && baseOf(v.lang) === base)
+    .map(voice => {
+      const l = norm(voice.lang);
+      const tier = l === want ? 100 : nav && baseOf(nav) === base && l === nav ? 60 : 0;
+      return { voice, tier, score: tier + (voice.localService ? 5 : 0) + (voice.default ? 3 : 0) };
+    })
+    .sort((a, b) => b.score - a.score || a.voice.name.localeCompare(b.voice.name) || a.voice.voiceURI.localeCompare(b.voice.voiceURI));
+}
+
+/** What the Settings voice picker lists: this language's installed voices, best first. */
+export function getVoiceOptions(): { uri: string; name: string; lang: string }[] {
+  return rankVoices(speechTag()).map(({ voice }) => ({ uri: voice.voiceURI, name: voice.name, lang: voice.lang }));
+}
+
+const VOICE_KEY_PREFIX = 'cq_voice_';
+
+/** The voice this player picked for the current language, or null for automatic. */
+export function getPreferredVoiceURI(): string | null {
+  try {
+    return window.localStorage.getItem(VOICE_KEY_PREFIX + baseOf(speechTag()));
+  } catch {
+    return null;
+  }
+}
+
+/** Remember a voice for the current language (null goes back to automatic). */
+export function setPreferredVoiceURI(uri: string | null): void {
+  try {
+    const key = VOICE_KEY_PREFIX + baseOf(speechTag());
+    if (uri) window.localStorage.setItem(key, uri);
+    else window.localStorage.removeItem(key);
+  } catch {
+    /* private mode: the choice just lasts for this visit */
+  }
+  notifyVoices();
+}
+
+/**
+ * The voice for a role, or null to let the browser use its own default for the language.
+ * Order: the player's pick (if still installed and in this language) -> automatic, spreading the
+ * roles over the best-matching voices of the language.
+ */
+function pickVoice(role: VoiceRole, tag: string): SpeechSynthesisVoice | null {
+  const ranked = rankVoices(tag);
+  if (ranked.length === 0) return null;
+
+  const saved = getPreferredVoiceURI();
+  const chosen = saved ? ranked.find(r => r.voice.voiceURI === saved) : undefined;
+  if (chosen) return chosen.voice;
+
+  // Keep the roles in the same accent when there are enough voices of it, otherwise use them all.
+  const topTier = ranked[0].tier;
+  const sameRegion = ranked.filter(r => r.tier === topTier);
+  const pool = sameRegion.length >= 2 ? sameRegion : ranked;
+  return pool[ROLE_VOICE_CONFIG[role].voiceIndex % pool.length].voice;
 }
 
 const ROLE_VOICE_CONFIG: Record<VoiceRole, { pitch: number; rate: number; voiceIndex: number }> = {
@@ -144,6 +257,28 @@ const ROLE_VOICE_CONFIG: Record<VoiceRole, { pitch: number; rate: number; voiceI
   witness: { pitch: 1.0, rate: 0.95, voiceIndex: 2 },      // neutral, natural pace
   recorder: { pitch: 0.92, rate: 1.08, voiceIndex: 3 }     // brisk, procedural — bailiff / court recorder
 };
+
+/** Builds an utterance for a role in the game's language. */
+function buildUtterance(role: VoiceRole, text: string): SpeechSynthesisUtterance {
+  const utterance = new SpeechSynthesisUtterance(text);
+  const config = ROLE_VOICE_CONFIG[role];
+  utterance.pitch = config.pitch;
+  utterance.rate = config.rate;
+  const tag = speechTag();
+  const voice = pickVoice(role, tag);
+  if (voice) utterance.voice = voice;
+  // With no voice for the language, the lang alone makes the browser choose its default for it.
+  utterance.lang = voice ? voice.lang : tag;
+  return utterance;
+}
+
+/** Plays a sample line in the courtroom voice for a role (for the Settings voice picker). */
+export function previewVoice(text: string, role: VoiceRole = 'judge'): boolean {
+  if (!speechAvailable() || !text.trim()) return false;
+  stopSpeaking('discard');
+  window.speechSynthesis.speak(buildUtterance(role, text));
+  return true;
+}
 
 /**
  * Speaks `text` in the role's voice. Returns true if it is really speaking.
@@ -160,15 +295,8 @@ export function speakAs(role: VoiceRole, text: string, onEnd?: () => void): bool
   // starts speaking, whatever counsel was still reading out is cut off.
   if (role !== 'counsel') stopSpeakingRole('counsel');
 
-  const utterance = new SpeechSynthesisUtterance(text);
+  const utterance = buildUtterance(role, text);
   roleOf.set(utterance, role);
-  const config = ROLE_VOICE_CONFIG[role];
-  utterance.pitch = config.pitch;
-  utterance.rate = config.rate;
-
-  if (cachedVoices.length > 0) {
-    utterance.voice = cachedVoices[config.voiceIndex % cachedVoices.length];
-  }
 
   // 'error' fires instead of 'end' if speech gets interrupted/blocked (tab backgrounded,
   // autoplay blocked, or stopped by the player): still release whoever is waiting.

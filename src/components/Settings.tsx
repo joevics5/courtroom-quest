@@ -13,6 +13,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { getPublicName } from '../lib/userName';
 import { LanguageList } from './LanguageSwitcher';
+import VoicePicker from './VoicePicker';
 import type { Difficulty, UserProfile } from '../types';
 
 interface Props {
@@ -223,6 +224,12 @@ export default function Settings({ userId, userProfile, onBack, onProfileUpdated
           <h2 className="font-game text-3xl text-white leading-none mb-1">{t('language.title')}</h2>
           <p className="text-sm text-white/60 mb-3">{t('language.hint')}</p>
           <LanguageList />
+        </div>
+
+        {/* Voice */}
+        <div className={PANEL}>
+          <h2 className="font-game text-3xl text-white leading-none mb-1">{t('settings.voice.heading')}</h2>
+          <VoicePicker />
         </div>
 
         {/* Account */}

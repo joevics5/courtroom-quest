@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { speechTag } from './speech';
 import { useState, useRef, useCallback, useEffect } from 'react';
 
 /**
@@ -73,7 +74,8 @@ export function useSpeechRecognition({ onResult, onError }: UseSpeechRecognition
     // (see shouldListenRef above), but it's the right baseline setting.
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.lang = 'en-US';
+    // Listen in the game's language (en-US was hardcoded before, so other languages were misheard).
+    recognition.lang = speechTag();
 
     recognition.onresult = (event: SpeechRecognitionEventLike) => {
       let finalText = '';
