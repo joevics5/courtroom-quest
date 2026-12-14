@@ -21,6 +21,10 @@ export interface CreditStatus {
   jury_allowed: boolean;
   all_cases_allowed: boolean;
   costs: Record<string, number>;
+  /** Coins the player has, what swapping them for one credit costs, and how many swaps are left today. */
+  coins: number;
+  swap_cost: number;
+  swaps_left: number;
 }
 
 export type StartTrialError =
@@ -64,7 +68,10 @@ export function parseCreditStatus(raw: unknown): CreditStatus | null {
     allowed_minutes: Array.isArray(r.allowed_minutes) ? r.allowed_minutes.map(Number).filter(Number.isFinite) : [5, 10],
     jury_allowed: r.jury_allowed === true,
     all_cases_allowed: r.all_cases_allowed === true,
-    costs: r.costs && typeof r.costs === 'object' ? (r.costs as Record<string, number>) : { '5': 1, '10': 1.5, '20': 3, '30': 5 }
+    costs: r.costs && typeof r.costs === 'object' ? (r.costs as Record<string, number>) : { '5': 1, '10': 1.5, '20': 3, '30': 5 },
+    coins: Math.max(0, num(r.coins)),
+    swap_cost: num(r.swap_cost, 150) || 150,
+    swaps_left: Math.max(0, num(r.swaps_left_today))
   };
 }
 
@@ -141,6 +148,8 @@ export interface StartTrialAdvice {
   canUpgrade: boolean;
   /** A guest has to make a free account first. */
   needsAccount: boolean;
+  /** The player ran out of credits, so offer to swap coins for one. */
+  outOfCredits?: boolean;
 }
 
 /** What to tell the player when a trial could not be started. Null: nothing to show (it worked, or was handled). */
@@ -157,7 +166,7 @@ export function adviceFor(result: StartTrialResult, now: Date = new Date()): Sta
     case 'case_locked':
       return { title: i18n.t('credits.caseTitle'), message: i18n.t('credits.caseMsg'), canUpgrade: !guest, needsAccount: guest };
     case 'no_credits': {
-      if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest'), canUpgrade: false, needsAccount: true };
+      if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest'), canUpgrade: false, needsAccount: true, outOfCredits: true };
       const back = comesBackText(failure.resets_at, now);
       const needs = failure.cost !== undefined ? i18n.t('credits.needs', { cost: creditCostLabel2(failure.cost), have: formatCredits(failure.remaining ?? 0) }) : '';
       return {
@@ -166,7 +175,8 @@ export function adviceFor(result: StartTrialResult, now: Date = new Date()): Sta
           ? i18n.t('credits.outPro', { needs, back: back || i18n.t('credits.soon') })
           : i18n.t('credits.outFree', { needs, back: back || i18n.t('credits.tomorrow') }),
         canUpgrade: failure.tier !== 'pro',
-        needsAccount: false
+        needsAccount: false,
+        outOfCredits: true
       };
     }
     case 'not_signed_in':
@@ -186,6 +196,33 @@ export async function startTrialCharge(sessionId: string, minutes: number, mode:
   const { data, error } = await (supabase as any).rpc('start_trial', { p_session_id: sessionId, p_minutes: minutes, p_mode: mode });
   if (error) return { ok: false, error: 'unavailable' };
   return parseStartTrial(data);
+}
+
+export type SwapResult =
+  | { ok: true; coinsSpent: number; coinsLeft: number; swapsLeft: number }
+  | { ok: false; error: 'not_signed_in' | 'not_available' | 'account_required' | 'daily_limit' | 'not_enough_coins' | 'unavailable'; coins?: number; cost?: number };
+
+export function parseSwap(raw: unknown): SwapResult {
+  if (!raw || typeof raw !== 'object') return { ok: false, error: 'unavailable' };
+  const r = raw as Record<string, unknown>;
+  if (r.ok === true) {
+    return { ok: true, coinsSpent: num(r.coins_spent), coinsLeft: num(r.coins_left), swapsLeft: num(r.swaps_left_today) };
+  }
+  const known = ['not_signed_in', 'not_available', 'account_required', 'daily_limit', 'not_enough_coins'] as const;
+  const error = known.find(k => k === r.error) ?? 'unavailable';
+  return {
+    ok: false,
+    error,
+    coins: r.coins === undefined ? undefined : num(r.coins),
+    cost: r.cost === undefined ? undefined : num(r.cost)
+  };
+}
+
+/** Swaps the coin price of one credit for a credit, on the server (one step, at most 2 a day). */
+export async function swapCoinsForCredit(): Promise<SwapResult> {
+  const { data, error } = await (supabase as any).rpc('swap_coins_for_credit');
+  if (error) return { ok: false, error: 'unavailable' };
+  return parseSwap(data);
 }
 
 export type CheckoutResult =

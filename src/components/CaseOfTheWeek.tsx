@@ -21,7 +21,10 @@ export default function CaseOfTheWeek({ onPlayCase }: Props) {
     (async () => {
       try {
         const cases = await db.cases.getPresetCases();
-        setFeaturedCase(getCaseOfTheWeek(cases));
+        // The database picks the case (it is the one the server leaves unlocked). If it can't be asked,
+        // or its pick isn't in the list, fall back to the app's own rotation so the card still shows.
+        const pickedId = await db.cases.getCaseOfTheWeekId();
+        setFeaturedCase(cases.find(c => c.id === pickedId) ?? getCaseOfTheWeek(cases));
       } catch (error) {
         console.error('Failed to load Case of the Week:', error);
       } finally {

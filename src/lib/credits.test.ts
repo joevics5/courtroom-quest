@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   adviceFor, comesBackText, creditCostLabel, creditsLeftLabel, formatCredits, isLocked,
-  parseCreditStatus, parseStartTrial, type CreditStatus
+  parseCreditStatus, parseStartTrial, parseSwap, type CreditStatus
 } from './credits';
 
 const status = (over: Partial<CreditStatus> = {}): CreditStatus => ({
   enforced: true, tier: 'free', allowance: 2, allowance_used: 0.5, allowance_left: 1.5, bonus: 0, remaining: 1.5, resets_at: null,
-  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 1.5, '20': 3, '30': 5 }, ...over
+  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 1.5, '20': 3, '30': 5 }, coins: 0, swap_cost: 150, swaps_left: 2, ...over
 });
 const NOW = new Date('2026-11-25T12:00:00Z');
 
@@ -122,5 +122,34 @@ describe('what to tell the player when a trial cannot start', () => {
     expect(adviceFor({ ok: true, charged: 1, remaining: 1, tier: 'free', already_charged: false })).toBeNull();
     expect(adviceFor({ ok: false, error: 'already_started', minutes: 5, mode: 'judge' })).toBeNull();
     expect(adviceFor({ ok: false, error: 'unavailable' })!.title).toBe("COULDN'T START");
+  });
+});
+
+describe('coin swap', () => {
+  it('reads the coin and swap fields of the status, with safe defaults', () => {
+    const full = parseCreditStatus({ tier: 'free', coins: 320, swap_cost: 150, swaps_left_today: 1 });
+    expect(full).toMatchObject({ coins: 320, swap_cost: 150, swaps_left: 1 });
+    const bare = parseCreditStatus({ tier: 'free' });
+    expect(bare).toMatchObject({ coins: 0, swap_cost: 150, swaps_left: 0 });
+  });
+
+  it('parses a successful swap', () => {
+    expect(parseSwap({ ok: true, credits_added: 1, coins_spent: 150, coins_left: 50, swaps_left_today: 1 }))
+      .toEqual({ ok: true, coinsSpent: 150, coinsLeft: 50, swapsLeft: 1 });
+  });
+
+  it('parses the refusals and treats anything else as unavailable', () => {
+    expect(parseSwap({ ok: false, error: 'daily_limit', limit: 2 })).toMatchObject({ ok: false, error: 'daily_limit' });
+    expect(parseSwap({ ok: false, error: 'account_required' })).toMatchObject({ ok: false, error: 'account_required' });
+    expect(parseSwap({ ok: false, error: 'not_enough_coins', coins: 40, cost: 150 })).toMatchObject({ ok: false, error: 'not_enough_coins', coins: 40, cost: 150 });
+    expect(parseSwap({ ok: false, error: 'weird' })).toEqual({ ok: false, error: 'unavailable' });
+    expect(parseSwap(null)).toEqual({ ok: false, error: 'unavailable' });
+  });
+
+  it('offers a swap when the player is out of credits, but not for other refusals', () => {
+    const out = adviceFor({ ok: false, error: 'no_credits', tier: 'free', cost: 1, remaining: 0 });
+    expect(out?.outOfCredits).toBe(true);
+    const locked = adviceFor({ ok: false, error: 'case_locked', tier: 'free', upgrade_required: true });
+    expect(locked?.outOfCredits).toBeFalsy();
   });
 });

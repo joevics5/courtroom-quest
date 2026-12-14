@@ -1391,5 +1391,18 @@
     "notReady": "Payments are not open yet. Please check back soon.",
     "errOpen": "We couldn't open the payment page. Please try again.",
     "openingPayment": "OPENING PAYMENT…"
+  },
+  "swap": {
+    "button": "SWAP {{cost}} COINS FOR 1 CREDIT",
+    "working": "SWAPPING…",
+    "have_one": "You have {{count}} coin. {{left}} swaps left today.",
+    "have_other": "You have {{count}} coins. {{left}} swaps left today.",
+    "needMore_one": "{{count}} more coin to swap (you have {{have}}).",
+    "needMore_other": "{{count}} more coins to swap (you have {{have}}).",
+    "noneLeft": "No swaps left today. They come back tomorrow.",
+    "done": "Done! You now have {{left}} credits.",
+    "errLimit": "You've used today's swaps. Try again tomorrow.",
+    "errCoins": "You need {{cost}} coins to swap.",
+    "errFailed": "Couldn't swap right now. Try again in a moment."
   }
 }

@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { gameButton } from './ui';
-import { startProCheckout } from '../lib/credits';
+import { db } from '../lib/database';
+import { startProCheckout, type CreditStatus } from '../lib/credits';
+import CoinSwap from './CoinSwap';
 
 interface Props {
   title: string;
@@ -12,6 +14,8 @@ interface Props {
   canUpgrade: boolean;
   /** A guest: ask them to make a free account first. */
   needsAccount: boolean;
+  /** The player is out of credits: offer to swap coins for one. */
+  outOfCredits?: boolean;
   onCreateAccount: () => void;
   onClose: () => void;
   /** Where the Paystack checkout is opened. Replaceable so tests don't navigate. */
@@ -20,10 +24,18 @@ interface Props {
 
 
 /** Shown when a plan limit stops a trial: out of credits, or a Pro length, court or case. */
-export default function UpgradePrompt({ title, message, canUpgrade, needsAccount, onCreateAccount, onClose, openCheckout }: Props) {
+export default function UpgradePrompt({ title, message, canUpgrade, needsAccount, outOfCredits, onCreateAccount, onClose, openCheckout }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<CreditStatus | null>(null);
+
+  useEffect(() => {
+    if (!outOfCredits) return;
+    let cancelled = false;
+    db.credits.getStatus().then(s => { if (!cancelled) setStatus(s); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [outOfCredits]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -68,6 +80,8 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
         )}
 
         {error && <p role="alert" className="mb-3 text-sm text-amber-300">{error}</p>}
+
+        {outOfCredits && status && <CoinSwap status={status} onSwapped={s => { if (s) setStatus(s); }} />}
 
         {needsAccount && (
           <button type="button" onClick={onCreateAccount} className={`${gameButton('gold', 'md')} w-full mb-2`}>{t('plan.createAccount')}</button>

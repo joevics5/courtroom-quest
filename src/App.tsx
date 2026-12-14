@@ -1241,6 +1241,7 @@ function AppContent() {
           message={startAdvice.message}
           canUpgrade={startAdvice.canUpgrade}
           needsAccount={startAdvice.needsAccount}
+          outOfCredits={startAdvice.outOfCredits}
           onCreateAccount={() => { setStartAdvice(null); setShowUpgrade(true); }}
           onClose={() => setStartAdvice(null)}
         />

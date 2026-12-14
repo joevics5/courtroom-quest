@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { db } from '../lib/database';
 import { comesBackText, creditsLeftLabel, openManageSubscription, type CreditStatus } from '../lib/credits';
 import UpgradePrompt from './UpgradePrompt';
+import CoinSwap from './CoinSwap';
 
 const PANEL = 'rounded-3xl bg-black/65 border border-white/15 p-5 backdrop-blur-sm';
 const GOLD_BUTTON = 'w-full rounded-xl bg-[#FFD43B] text-black font-game text-2xl py-2.5 border-b-[5px] border-[#B8860B] active:translate-y-1 active:border-b-2 transition-all disabled:opacity-60';
@@ -59,6 +60,8 @@ export default function PlanCard({ onCreateAccount, openUrl }: Props) {
             ? t('plan.proNote', { back })
             : t('plan.freeNote', { back: back || t('credits.tomorrow') })}
       </p>
+
+      <CoinSwap status={status} onSwapped={s => { if (s) setStatus(s); }} />
 
       {error && <p role="alert" className="mb-3 text-sm text-amber-300">{error}</p>}
 

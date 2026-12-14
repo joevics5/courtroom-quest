@@ -20,7 +20,7 @@ import type {
   PlayerRole
 } from '../types';
 import { parseFeeBoard, type FeeBoard } from './coins';
-import { fetchCreditStatus, startTrialCharge } from './credits';
+import { fetchCreditStatus, startTrialCharge, swapCoinsForCredit } from './credits';
 
 export type HistorySession = CaseSession & {
   cases: { title: string; difficulty?: string } | null;
@@ -145,6 +145,13 @@ export const db = {
         if (error) throw error;
         return withEvidenceThumbnails((data || []) as Case[]);
       }, cacheOpts);
+    },
+
+    /** The Case of the Week, picked by the database (it is the one case free of the Pro lock). Null if it can't be read. */
+    async getCaseOfTheWeekId(): Promise<string | null> {
+      const { data, error } = await (supabase as any).rpc('current_case_of_the_week');
+      if (error || typeof data !== 'string') return null;
+      return data;
     },
 
     /** Plays per case (all time and last 7 days) for the Trendy / Popular tabs. Empty if the database function is missing. */
@@ -1002,7 +1009,9 @@ export const db = {
     /** Trial credits left and what this plan may start. Null when it can't be read. */
     getStatus: fetchCreditStatus,
     /** Charges the credits for a game (once per game) and checks the plan allows it. */
-    startTrial: startTrialCharge
+    startTrial: startTrialCharge,
+    /** Takes the coins for one credit and adds the credit (at most 2 a day). */
+    swapCoins: swapCoinsForCredit
   },
 
   coins: {

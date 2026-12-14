@@ -11,7 +11,7 @@ import PlanCard from './PlanCard';
 
 const base = {
   enforced: true, tier: 'free', allowance: 2, allowance_used: 0.5, allowance_left: 1.5, bonus: 0, remaining: 1.5, resets_at: null,
-  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: {}
+  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: {}, coins: 0, swap_cost: 150, swaps_left: 2
 };
 
 beforeEach(() => { getStatus.mockReset(); openManageSubscription.mockReset(); startProCheckout.mockReset(); });

@@ -11,7 +11,7 @@ beforeEach(() => { getStatus.mockReset(); getStatus.mockResolvedValue(null); });
 
 const freeStatus: CreditStatus = {
   enforced: true, tier: 'free', allowance: 2, allowance_used: 0.5, allowance_left: 1.5, bonus: 0, remaining: 1.5, resets_at: null,
-  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 1.5, '20': 3, '30': 5 }
+  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 1.5, '20': 3, '30': 5 }, coins: 0, swap_cost: 150, swaps_left: 2
 };
 const proStatus: CreditStatus = { ...freeStatus, tier: 'pro', allowance: 100, allowance_left: 80, remaining: 80, allowed_minutes: [5, 10, 20, 30], jury_allowed: true, all_cases_allowed: true };
 

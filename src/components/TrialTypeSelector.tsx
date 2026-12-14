@@ -227,6 +227,7 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
           message={advice.message}
           canUpgrade={advice.canUpgrade}
           needsAccount={advice.needsAccount}
+          outOfCredits={advice.outOfCredits}
           onCreateAccount={() => { setAdvice(null); onCreateAccount?.(); }}
           onClose={() => setAdvice(null)}
         />

@@ -1391,5 +1391,18 @@
     "notReady": "Los pagos aún no están abiertos. Vuelve a intentarlo pronto.",
     "errOpen": "No pudimos abrir la página de pago. Inténtalo de nuevo.",
     "openingPayment": "ABRIENDO EL PAGO…"
+  },
+  "swap": {
+    "button": "CAMBIA {{cost}} MONEDAS POR 1 CRÉDITO",
+    "working": "CAMBIANDO…",
+    "have_one": "Tienes {{count}} moneda. Te quedan {{left}} cambios hoy.",
+    "have_other": "Tienes {{count}} monedas. Te quedan {{left}} cambios hoy.",
+    "needMore_one": "Te falta {{count}} moneda para cambiar (tienes {{have}}).",
+    "needMore_other": "Te faltan {{count}} monedas para cambiar (tienes {{have}}).",
+    "noneLeft": "No te quedan cambios hoy. Vuelven mañana.",
+    "done": "¡Listo! Ahora tienes {{left}} créditos.",
+    "errLimit": "Ya usaste los cambios de hoy. Inténtalo mañana.",
+    "errCoins": "Necesitas {{cost}} monedas para cambiar.",
+    "errFailed": "No se pudo cambiar ahora. Inténtalo en un momento."
   }
 }

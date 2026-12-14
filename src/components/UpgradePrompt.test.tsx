@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const { startProCheckout } = vi.hoisted(() => ({ startProCheckout: vi.fn() }));
-vi.mock('../lib/credits', () => ({ startProCheckout }));
+const { startProCheckout, getStatus } = vi.hoisted(() => ({ startProCheckout: vi.fn(), getStatus: vi.fn() }));
+vi.mock('../lib/credits', async () => ({ ...(await vi.importActual<typeof import('../lib/credits')>('../lib/credits')), startProCheckout }));
+vi.mock('../lib/database', () => ({ db: { credits: { getStatus, swapCoins: vi.fn() } } }));
 
 import UpgradePrompt from './UpgradePrompt';
 
@@ -51,5 +52,17 @@ describe('UpgradePrompt', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(props.onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('offers a coin swap only when the player is out of credits', async () => {
+    getStatus.mockResolvedValue({
+      enforced: true, tier: 'free', allowance: 2, allowance_used: 2, allowance_left: 0, bonus: 0, remaining: 0, resets_at: null,
+      allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: {}, coins: 300, swap_cost: 150, swaps_left: 2
+    });
+    const { unmount } = render(<UpgradePrompt title="T" message="m" canUpgrade needsAccount={false} outOfCredits onCreateAccount={vi.fn()} onClose={vi.fn()} />);
+    expect(await screen.findByTestId('coin-swap')).toBeInTheDocument();
+    unmount();
+    render(<UpgradePrompt title="T" message="m" canUpgrade needsAccount={false} onCreateAccount={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByTestId('coin-swap')).toBeNull();
   });
 });
