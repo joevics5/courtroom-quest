@@ -3,11 +3,22 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+// Sites allowed to call this function from a browser. The ALLOWED_ORIGINS secret (comma separated) replaces this list,
+// e.g. to add a preview address. Browsers on other sites are refused; the sign-in + quota checks are the real protection.
+const DEFAULT_ORIGINS = [
+  "https://www.courtroomgambit.app",
+  "https://courtroomgambit.app",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+];
+const ALLOWED = (() => {
+  const set = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  return set.length ? set : DEFAULT_ORIGINS;
+})();
 
 function corsFor(req: Request): Record<string, string> {
   const origin = req.headers.get("Origin") ?? "";
-  const allow = ALLOWED.length === 0 ? "*" : ALLOWED.includes(origin) ? origin : ALLOWED[0];
+  const allow = ALLOWED.includes(origin) ? origin : ALLOWED[0];
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "POST, OPTIONS",

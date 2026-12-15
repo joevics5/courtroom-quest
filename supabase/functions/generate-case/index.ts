@@ -200,13 +200,23 @@ async function runStage(
   return { data: best.data, warnings: best.errors, model: best.model };
 }
 
-// Optional secret ALLOWED_ORIGINS (comma separated site URLs) locks browsers to your site; unset = any origin.
-// Real protection is the sign-in + quota checks below, not CORS. The header is set once on the final
+// The header is set once on the final
 // response (below), so concurrent requests from different origins can never mix up.
-const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+// Sites allowed to call this function from a browser. The ALLOWED_ORIGINS secret (comma separated) replaces this list,
+// e.g. to add a preview address. Browsers on other sites are refused; the sign-in + quota checks are the real protection.
+const DEFAULT_ORIGINS = [
+  "https://www.courtroomgambit.app",
+  "https://courtroomgambit.app",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+];
+const ALLOWED = (() => {
+  const set = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  return set.length ? set : DEFAULT_ORIGINS;
+})();
 function allowOrigin(req: Request): string {
   const origin = req.headers.get("Origin") ?? "";
-  return ALLOWED.length === 0 ? "*" : ALLOWED.includes(origin) ? origin : ALLOWED[0];
+  return ALLOWED.includes(origin) ? origin : ALLOWED[0];
 }
 
 Deno.serve(async (req: Request) => {

@@ -2238,7 +2238,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
         // Two players: the result is saved and the game completed, so the other player's screen goes to it at once.
         const saved = await db.verdicts.createVerdict({
           session_id: session.id, outcome: verdict.outcome, reasoning: verdict.reasoning, evidence_cited: [], score: 0
-        } as any);
+        }, { forfeit: true });
         await db.sessions.updateSession(session.id, { current_phase: 'completed', completed_at: new Date().toISOString() });
         onComplete(saved);
         return;
