@@ -5,6 +5,8 @@ import { appConfirm } from '../lib/appDialog';
 import { useState, useEffect, useRef } from 'react';
 import { FileText, PenLine, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import AiCaseBuilder from './AiCaseBuilder';
+import UpgradePrompt from './UpgradePrompt';
+import { fetchCustomCaseStatus, type CustomCaseStatus } from '../lib/customCaseLimit';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../lib/database';
 import { supabase } from '../lib/supabase';
@@ -70,6 +72,8 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
   const [savedNotes, setSavedNotes] = useState<string[]>([]);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [showIssues, setShowIssues] = useState(false);
+  const [limit, setLimit] = useState<CustomCaseStatus | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [photoErrors, setPhotoErrors] = useState<Record<string, string>>({});
 
   const [caseInfo, setCaseInfo] = useState(emptyInfo);
@@ -338,6 +342,14 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
     }
   };
 
+  // Custom cases are Pro-only with a monthly limit. Ask the server when the player is about to start one.
+  useEffect(() => {
+    if (isEditMode || mode !== 'choose') return;
+    let cancelled = false;
+    fetchCustomCaseStatus().then(s => { if (!cancelled) setLimit(s); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [isEditMode, mode]);
+
   if (mode === 'ai') {
     return <AiCaseBuilder onComplete={onComplete} onCancel={onCancel} onManual={() => setMode('manual')} />;
   }
@@ -346,7 +358,22 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
     return (
       <ScreenShell title={t('creator.newCase')} onBack={onCancel} maxWidth="max-w-3xl lg:max-w-4xl">
         <div className={`${PANEL} space-y-4`}>
+          {limit?.enforced && !limit.pro ? (
+            <div className="space-y-3 text-center" data-testid="custom-locked">
+              <p className="text-white font-bold">{t('creator.proOnlyTitle')}</p>
+              <p className="text-white/70 text-sm">{t('creator.proOnlyBody', { count: limit.limit })}</p>
+              <button onClick={() => setShowUpgrade(true)} className={gameButton('gold', 'sm')}>{t('creator.goPro')}</button>
+            </div>
+          ) : limit?.enforced && !limit.allowed ? (
+            <div className="space-y-2 text-center" data-testid="custom-limit">
+              <p className="text-white font-bold">{t('creator.limitTitle')}</p>
+              <p className="text-white/70 text-sm">{t('creator.limitBody', { count: limit.limit })}</p>
+            </div>
+          ) : (<>
           <p className="text-white/70 text-sm">{t('creator.how')}</p>
+          {limit?.enforced && (
+            <p className="text-xs text-[#FFD43B]" data-testid="custom-left">{t('creator.left', { count: limit.left, limit: limit.limit })}</p>
+          )}
           <button
             onClick={() => setMode('ai')}
             className="w-full text-left rounded-2xl border border-[#FFD43B]/60 bg-[#FFD43B]/10 hover:bg-[#FFD43B]/20 p-4 transition-colors"
@@ -364,7 +391,14 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
             <div className="flex items-center gap-2 text-white font-bold"><PenLine className="w-5 h-5" /> {t('creator.form')}</div>
             <p className="text-sm text-white/70 mt-1">{t('creator.formBody')}</p>
           </button>
+          </>)}
         </div>
+        {showUpgrade && (
+          <UpgradePrompt
+            title={t('creator.proOnlyTitle')} message={t('creator.proOnlyBody', { count: limit?.limit ?? 5 })}
+            canUpgrade needsAccount={false} onCreateAccount={() => setShowUpgrade(false)} onClose={() => setShowUpgrade(false)}
+          />
+        )}
       </ScreenShell>
     );
   }

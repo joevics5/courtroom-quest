@@ -1268,7 +1268,16 @@
       "sameName": "Dos testigos tienen el mismo nombre.",
       "photoType": "Las fotos deben ser JPG, PNG o WebP.",
       "photoBig": "La foto es demasiado grande (máx. {{mb}} MB)."
-    }
+    },
+    "proOnlyTitle": "Los casos propios son una función Pro",
+    "proOnlyBody_one": "Hazte Pro para crear tus propios casos: {{count}} al mes.",
+    "proOnlyBody_other": "Hazte Pro para crear tus propios casos: {{count}} al mes.",
+    "goPro": "HAZTE PRO",
+    "limitTitle": "No te quedan casos propios este mes",
+    "limitBody_one": "Ya usaste tu {{count}} caso propio de este mes. Vuelve el día 1.",
+    "limitBody_other": "Ya usaste los {{count}} casos propios de este mes. Vuelven el día 1.",
+    "left_one": "Te queda {{count}} de {{limit}} casos propios este mes",
+    "left_other": "Te quedan {{count}} de {{limit}} casos propios este mes"
   },
   "app": {
     "caseNotFoundTitle": "CASO NO ENCONTRADO",

@@ -9,10 +9,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { DOC_BUCKET, docPath, validatePdf } from '../lib/caseDocument';
 import { BLANKS, BLANK_EVIDENCE, BLANK_WITNESS } from '../lib/caseCreator/blank';
-import { EMPTY_ANALYSIS, draftToCore, generateAnalysis, generateCore, toDraft } from '../lib/caseCreator/api';
+import { EMPTY_ANALYSIS, GenerateError, draftToCore, generateAnalysis, generateCore, toDraft } from '../lib/caseCreator/api';
 import { buildPlaybook, sideLabel } from '../lib/caseCreator/playbook';
 import type { Side } from '../lib/caseCreator/playbook';
 import { saveDraft } from '../lib/caseCreator/save';
+import { customCaseSaveError } from '../lib/customCaseLimit';
 import { validateDraft } from '../lib/caseCreator/validate';
 import type { Draft, DraftEvidence, DraftWitness, GenerateOptions } from '../lib/caseCreator/types';
 
@@ -133,7 +134,9 @@ export default function AiCaseBuilder({ onComplete, onCancel, onManual }: Props)
       setTab('playbook');
       await runAnalysis(base, path);
     } catch (e) {
-      setError(`Case generation failed: ${e instanceof Error ? e.message : String(e)}`);
+      // A plan refusal (Pro only / monthly limit) is shown as it is, not as "generation failed".
+      const planRefusal = e instanceof GenerateError && (e.code === 'pro_required' || e.code === 'limit_reached');
+      setError(planRefusal ? (e as Error).message : `Case generation failed: ${e instanceof Error ? e.message : String(e)}`);
       setBusy(null);
     }
   };
@@ -146,7 +149,11 @@ export default function AiCaseBuilder({ onComplete, onCancel, onManual }: Props)
       const res = await saveDraft(draft, { asCustom: true });
       onComplete(res.caseId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const message = e instanceof Error ? e.message : String(e);
+      const refusal = customCaseSaveError(message);
+      setError(refusal === 'pro_required' ? 'Building your own cases is a Pro feature.'
+        : refusal === 'limit_reached' ? 'You have used all your custom cases for this month. They come back on the 1st.'
+        : message);
       setBusy(null);
     }
   };

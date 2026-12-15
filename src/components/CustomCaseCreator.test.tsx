@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   createCase: vi.fn(), deleteCase: vi.fn(), updateCase: vi.fn(),
   addEvidence: vi.fn(), addWitness: vi.fn(),
   remove: vi.fn(), upload: vi.fn(),
+  fetchLimit: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock('./ScreenShell', () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
@@ -16,6 +17,7 @@ vi.mock('../lib/database', () => ({
     witnesses: { addWitness: mocks.addWitness, getCaseWitnesses: vi.fn().mockResolvedValue([]), updateWitness: vi.fn(), deleteWitness: vi.fn() },
   },
 }));
+vi.mock('../lib/customCaseLimit', () => ({ fetchCustomCaseStatus: mocks.fetchLimit, customCaseSaveError: () => null }));
 vi.mock('../lib/supabase', () => ({
   supabase: { storage: { from: () => ({ upload: mocks.upload, remove: mocks.remove, getPublicUrl: () => ({ data: { publicUrl: 'https://x/witness-photos/user-1/a.png' } }) }) } },
 }));
@@ -90,5 +92,31 @@ describe('CustomCaseCreator save flow', () => {
     expect(screen.getByText('Fill in the form')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Build from a case file'));
     expect(screen.getByText('Which side will you argue?')).toBeInTheDocument();
+  });
+
+  describe('Pro-only custom cases', () => {
+    const status = (over = {}) => ({ enforced: true, allowed: true, pro: true, limit: 5, used: 2, left: 3, ...over });
+    beforeEach(() => mocks.fetchLimit.mockClear());
+
+    it('shows how many custom cases are left for a Pro player', async () => {
+      mocks.fetchLimit.mockResolvedValue(status());
+      render(<CustomCaseCreator onComplete={vi.fn()} onCancel={vi.fn()} />);
+      expect(await screen.findByTestId('custom-left')).toHaveTextContent('3 of 5');
+      expect(screen.getByText('Build from a case file')).toBeInTheDocument();
+    });
+
+    it('locks the creator for a free player and offers Pro', async () => {
+      mocks.fetchLimit.mockResolvedValue(status({ pro: false, allowed: false, used: 0, left: 5 }));
+      render(<CustomCaseCreator onComplete={vi.fn()} onCancel={vi.fn()} />);
+      expect(await screen.findByTestId('custom-locked')).toBeInTheDocument();
+      expect(screen.queryByText('Build from a case file')).toBeNull();
+    });
+
+    it('says so when the monthly limit is used up', async () => {
+      mocks.fetchLimit.mockResolvedValue(status({ allowed: false, used: 5, left: 0 }));
+      render(<CustomCaseCreator onComplete={vi.fn()} onCancel={vi.fn()} />);
+      expect(await screen.findByTestId('custom-limit')).toBeInTheDocument();
+      expect(screen.queryByText('Fill in the form')).toBeNull();
+    });
   });
 });

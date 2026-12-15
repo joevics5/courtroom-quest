@@ -31,6 +31,37 @@ const STALE_DOC_MS = 6 * 60 * 60 * 1000;
 // deno-lint-ignore no-explicit-any
 type Caller = { userId: string; isAdmin: boolean; client: any };
 
+/** Plan + monthly-limit gate for players (admins are never limited). Runs before any AI is spent.
+ *  core stage     -> counts a new case draft (Pro only, 5 a month: see the custom_case_limit migration)
+ *  analysis stage -> must belong to a draft started in the last 6 hours
+ *  Returns the draft id to hand back if the AI then fails (core only), or a Response to send straight back. */
+async function gateCustomCase(caller: Caller, stage: "core" | "analysis"): Promise<{ draftId: string | null } | Response> {
+  if (caller.isAdmin) return { draftId: null };
+  const { data, error } = await caller.client.rpc(stage === "core" ? "start_custom_case_draft" : "claim_custom_case_analysis");
+  if (error || !data) return json({ error: "Could not check your plan. Please try again." }, 500);
+  if (data.ok === true) return { draftId: stage === "core" && typeof data.draft_id === "string" ? data.draft_id : null };
+  switch (data.error) {
+    case "pro_required":
+      return json({ error: "Building your own cases is a Pro feature.", code: "pro_required" }, 403);
+    case "limit_reached":
+      return json({ error: `You have used all ${data.limit ?? 5} custom cases for this month. They come back on the 1st.`, code: "limit_reached" }, 429);
+    case "no_draft":
+      return json({ error: "Start a new case first, then add the evidence.", code: "no_draft" }, 400);
+    default:
+      return json({ error: "Not signed in" }, 401);
+  }
+}
+
+/** Gives a draft back when the AI failed before the player got anything. Needs the service role: players can't call it. */
+async function refundDraft(draftId: string | null) {
+  if (!draftId) return;
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return;
+    await createClient(url, key).rpc("refund_custom_case_draft", { p_draft_id: draftId });
+  } catch (_) { /* best effort */ }
+}
+
 async function authorize(req: Request): Promise<Caller | Response> {
   const auth = req.headers.get("Authorization");
   if (!auth) return json({ error: "Not signed in" }, 401);
@@ -188,6 +219,7 @@ Deno.serve(async (req: Request) => {
 
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: cors });
+  let draftId: string | null = null;
   try {
     const caller = await authorize(req);
     if (caller instanceof Response) return caller;
@@ -211,17 +243,22 @@ async function handle(req: Request): Promise<Response> {
       core = parsed.data;
     }
 
+    // Plan and monthly limit first, before anything that costs money.
+    const gate = await gateCustomCase(caller, stage);
+    if (gate instanceof Response) return gate;
+    draftId = gate.draftId;
+
     let pdf: string | undefined;
     if (docPath) {
       const doc = await loadDocument(caller, docPath);
-      if (doc instanceof Response) return doc;
+      if (doc instanceof Response) { await refundDraft(draftId); return doc; }
       pdf = doc;
     }
 
     if (!caller.isAdmin) {
       const { data: ok, error: qErr } = await caller.client.rpc("consume_case_ai_quota", { p_stage: stage });
-      if (qErr) return json({ error: "Could not check your usage limit. Please try again." }, 500);
-      if (ok !== true) return json({ error: "Daily AI limit reached. Please try again tomorrow." }, 429);
+      if (qErr) { await refundDraft(draftId); return json({ error: "Could not check your usage limit. Please try again." }, 500); }
+      if (ok !== true) { await refundDraft(draftId); return json({ error: "Daily AI limit reached. Please try again tomorrow." }, 429); }
       await sweepOldDocuments(caller, docPath || null);
     }
 
@@ -229,11 +266,13 @@ async function handle(req: Request): Promise<Response> {
     const existing = caller.isAdmin && body.existing && typeof body.existing === "object" ? body.existing : undefined;
     const instructions = caller.isAdmin ? String(body.instructions ?? "").slice(0, 4000) : "";
     const result = await runStage(stage, story, options, core, existing, instructions, practice, pdf);
+    draftId = null; // the AI delivered: the draft stays counted
 
     // The uploaded file is only needed while parsing; delete it once the last stage succeeds.
     if (docPath && stage === "analysis") await caller.client.storage.from(DOC_BUCKET).remove([docPath]).catch(() => undefined);
     return json(result);
   } catch (error) {
+    await refundDraft(draftId); // the AI failed before the player got a case: don't count it
     console.error("generate-case error:", error);
     return json({ error: error instanceof Error ? error.message : "Generation failed" }, 500);
   }

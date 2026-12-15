@@ -6,6 +6,12 @@ export interface ImproveExtras { existing: ExistingContext; instructions: string
 /** Player "practice" mode: faithful extraction from the user's own notes and/or an uploaded PDF. */
 export interface PracticeExtras { document?: { path: string } }
 
+/** An error from the generator; `code` is set when the server refused for a plan reason. */
+export class GenerateError extends Error {
+  code?: 'pro_required' | 'limit_reached' | 'no_draft';
+  constructor(message: string, code?: GenerateError['code']) { super(message); this.code = code; }
+}
+
 async function invokeStage<T>(
   stage: 'core' | 'analysis', story: string, options: GenerateOptions, core?: CoreResult, extras?: ImproveExtras, practice?: PracticeExtras,
 ) {
@@ -18,11 +24,13 @@ async function invokeStage<T>(
   if (error) {
     // Surface the server's message (FunctionsHttpError carries the Response in .context)
     let msg = error.message;
+    let code: GenerateError['code'];
     try {
       const body = await (error as any).context?.json?.();
       if (body?.error) msg = body.error;
+      if (body?.code === 'pro_required' || body?.code === 'limit_reached' || body?.code === 'no_draft') code = body.code;
     } catch { /* keep default message */ }
-    throw new Error(msg);
+    throw new GenerateError(msg, code);
   }
   if (data?.error) throw new Error(data.error);
   return data as { data: T; warnings: string[]; model: string };
