@@ -12,6 +12,15 @@ It runs as its own Worker named `courtroom-gambit` (see `wrangler.jsonc`) and sh
    `VITE_SITE_URL` fills the share-preview tags; it is only filled in automatically on Vercel.
 5. Optional: Settings -> Domains -> add a custom domain.
 
+## The bare address redirects to www
+`courtroomgambit.app` sends every visitor to `https://www.courtroomgambit.app` (a permanent 308, path and query kept).
+This is a small Worker in `worker/index.ts` (logic in `worker/redirect.ts`, tests in `src/worker.test.ts`), wired up in
+`wrangler.jsonc`: `main`, the `ASSETS` binding and `run_worker_first`. A `_redirects` file can't do it because it can't
+match on the host name. www is never redirected, so there is no loop. The static folders `/assets`, `/fonts` and
+`/images` skip the Worker. Keep the two host names in `worker/redirect.ts` in step with `routes`.
+To check after a deploy: `curl -sI "https://courtroomgambit.app/x?a=1"` should show `308` and
+`location: https://www.courtroomgambit.app/x?a=1`.
+
 ## After the first deploy
 - Supabase -> Authentication -> URL Configuration: add the new address to the Site URL / Redirect URLs.
 - Supabase edge-function secret `ALLOWED_ORIGINS`: add the new address if you have set that secret (it is optional; unset allows any origin).

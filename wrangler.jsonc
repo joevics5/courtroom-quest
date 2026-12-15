@@ -11,8 +11,14 @@
     { "pattern": "courtroomgambit.app", "custom_domain": true }
   ],
   "compatibility_date": "2026-12-09",
+  // A small script in front of the static files, only to send courtroomgambit.app to www.courtroomgambit.app.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Run the script for page requests. The big static folders skip it: they are never the first thing a
+    // visitor opens, so they stay free and fast. (Their URLs only matter after the page has loaded.)
+    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/images/*"],
     // The game is a single-page app (/watch, /share/... etc. are handled in the browser),
     // so any address that isn't a real file must open index.html.
     "not_found_handling": "single-page-application"
