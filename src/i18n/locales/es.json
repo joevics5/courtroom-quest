@@ -1277,7 +1277,8 @@
     "limitBody_one": "Ya usaste tu {{count}} caso propio de este mes. Vuelve el día 1.",
     "limitBody_other": "Ya usaste los {{count}} casos propios de este mes. Vuelven el día 1.",
     "left_one": "Te queda {{count}} de {{limit}} casos propios este mes",
-    "left_other": "Te quedan {{count}} de {{limit}} casos propios este mes"
+    "left_other": "Te quedan {{count}} de {{limit}} casos propios este mes",
+    "guestBody": "Crea primero una cuenta gratis y luego hazte Pro para crear tus propios casos."
   },
   "app": {
     "caseNotFoundTitle": "CASO NO ENCONTRADO",

@@ -18,7 +18,8 @@ import LandingPage from './components/LandingPage';
 import { countMyGames } from './lib/gameCounts';
 import CaseSelection from './components/CaseSelection';
 import { setAiUsageContext } from './lib/ai/usageContext';
-import SubscriptionGate, { getTrialLimit, canCreateCustomCase } from './components/SubscriptionGate';
+import SubscriptionGate, { getTrialLimit } from './components/SubscriptionGate';
+import { customCaseAdvice } from './lib/customCaseLimit';
 import { db } from './lib/database';
 import { getLevelForWins, STARTING_RANK } from './lib/levels';
 import { getUserDisplayName, getPublicName } from './lib/userName';
@@ -653,14 +654,13 @@ function AppContent() {
     }
   };
 
-  const handleCreateCustomCase = () => {
-    if (!canCreateCustomCase(userProfile.subscription_tier)) {
-      setSubscriptionGateFeature(t('gate.featureCustom'));
-      setSubscriptionGateRequired('basic');
-      setShowSubscriptionGate(true);
+  // Custom cases are Pro only: check the plan when the button is pressed, before the creator opens.
+  const handleCreateCustomCase = async () => {
+    const advice = await customCaseAdvice(!!user?.is_anonymous);
+    if (advice) {
+      setStartAdvice(advice);
       return;
     }
-
     setEditCaseId(undefined);
     setView('custom-case-creator');
   };

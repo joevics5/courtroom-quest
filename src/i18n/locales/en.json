@@ -1277,7 +1277,8 @@
     "limitBody_one": "You've used your {{count}} custom case for this month. It comes back on the 1st.",
     "limitBody_other": "You've used all {{count}} custom cases for this month. They come back on the 1st.",
     "left_one": "{{count}} of {{limit}} custom cases left this month",
-    "left_other": "{{count}} of {{limit}} custom cases left this month"
+    "left_other": "{{count}} of {{limit}} custom cases left this month",
+    "guestBody": "Create a free account first, then go Pro to build your own cases."
   },
   "app": {
     "caseNotFoundTitle": "CASE NOT FOUND",
