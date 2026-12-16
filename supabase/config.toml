@@ -1,1 +1,6 @@
 project_id = "uczbqvxdhlnjatgqoynf"
+
+# Paystack calls this one itself (no player login), and the function checks Paystack's signature on every request.
+# Without this line Supabase rejects Paystack's calls with 401 before the function runs, and no payment is ever applied.
+[functions.paystack-webhook]
+verify_jwt = false

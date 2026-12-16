@@ -777,12 +777,22 @@ export const db = {
   },
 
   verdicts: {
-    async createVerdict(verdict: Omit<Verdict, 'id' | 'delivered_at'>): Promise<Verdict> {
-      const { data, error } = await supabase
-        .from('verdicts')
-        .insert([verdict as any])
-        .select()
-        .single();
+    /**
+     * Saves the verdict through the server (`submit_verdict`), which checks the trial really happened before it
+     * can credit a win. Direct inserts into `verdicts` are no longer allowed. Safe to call again for the same
+     * session: the verdict already saved is returned.
+     */
+    async createVerdict(verdict: Omit<Verdict, 'id' | 'delivered_at'>, opts: { forfeit?: boolean } = {}): Promise<Verdict> {
+      const { data, error } = await (supabase as any).rpc('submit_verdict', {
+        p_session_id: verdict.session_id,
+        p_outcome: verdict.outcome,
+        p_reasoning: verdict.reasoning,
+        p_evidence_cited: verdict.evidence_cited ?? [],
+        p_score: verdict.score ?? null,
+        p_witness_performance: verdict.witness_performance ?? null,
+        p_missed_opportunities: verdict.missed_opportunities ?? null,
+        p_forfeit: !!opts.forfeit
+      });
 
       if (error) throw error;
       return data as Verdict;
