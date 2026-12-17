@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { reliefRows } from '../lib/requestedRelief';
 import type { RequestedRelief } from '../types';
 import { useEffect, useState } from 'react';
-import { Shield, Gavel, FileText, ArrowLeft, X, ChevronDown, ChevronUp, FileStack, Users, Loader2, Scale } from 'lucide-react';
+import { Shield, Gavel, FileText, ArrowLeft, X, ChevronDown, ChevronUp, FileStack, Users, Loader2, Scale, Share2 } from 'lucide-react';
 import { db } from '../lib/database';
 import { useAuth } from '../contexts/AuthContext';
 import AvatarFace from './AvatarFace';
@@ -12,6 +12,8 @@ import { gameButton, PANEL } from './ui';
 import { getUserAvatar } from '../lib/avatars';
 import { getLevelForWins } from '../lib/levels';
 import { withCaseSuffix } from '../lib/caseName';
+import ShareLinkBox from './ShareLinkBox';
+import { buildCaseLink, caseShareText } from '../lib/caseLink';
 import type { PlayerRole, Evidence, Witness } from '../types';
 
 interface Props {
@@ -55,6 +57,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
   const [step, setStep] = useState<Step>('browse');
   const [filesExpanded, setFilesExpanded] = useState(false);
   const [chargesExpanded, setChargesExpanded] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [filesLoading, setFilesLoading] = useState(false);
   const [filesLoaded, setFilesLoaded] = useState(false);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
@@ -158,6 +161,21 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
 
         <h2 className="text-2xl font-bold text-white mb-3 leading-snug">{caseTitle}</h2>
         <p className="text-white/80 leading-relaxed whitespace-pre-line mb-5">{caseText}</p>
+
+        {/* Players' own custom cases are private: only the published cases have a shareable page. */}
+        {!onlineDisabled && (
+          <div className="mb-5">
+            <button
+              type="button"
+              onClick={() => setShareOpen(open => !open)}
+              aria-expanded={shareOpen}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 active:bg-white/15 border border-white/15 rounded-xl text-white/90 text-sm font-medium transition-colors"
+            >
+              <Share2 className="w-4 h-4" aria-hidden="true" /> {t('preview.shareCase')}
+            </button>
+            {shareOpen && <ShareLinkBox className="mt-3" link={buildCaseLink(caseId)} shareText={caseShareText(caseTitle)} />}
+          </div>
+        )}
 
         {reliefRows(relief).length > 0 && (
           <>

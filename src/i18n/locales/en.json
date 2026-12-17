@@ -340,7 +340,8 @@
     "onlinePlayer": "Online player",
     "sameDevice": "Same device",
     "backToList": "Back to the list",
-    "differentCase": "Choose a different case"
+    "differentCase": "Choose a different case",
+    "shareCase": "Share this case"
   },
   "casefile": {
     "details": "Case details",
@@ -1414,5 +1415,25 @@
     "errLimit": "You've used today's swaps. Try again tomorrow.",
     "errCoins": "You need {{cost}} coins to swap.",
     "errFailed": "Couldn't swap right now. Try again in a moment."
+  },
+  "casePage": {
+    "title": "CASE FILE",
+    "loading": "Loading the case…",
+    "notFound": "This case isn't available. It may have been removed, or the link is wrong.",
+    "error": "Couldn't load the case. Check your connection and try again.",
+    "retry": "TRY AGAIN",
+    "browse": "SEE ALL CASES",
+    "play": "PLAY THIS CASE",
+    "statement": "STATEMENT",
+    "share": "SHARE THIS CASE",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    }
   }
 }

@@ -36,6 +36,7 @@ import { supabase } from './lib/supabase';
 import { whenIdle } from './lib/whenIdle';
 import { markTutorialSeen, tutorialAlreadySeen } from './lib/tutorialSeen';
 import { captureChallengeLink, clearPendingChallenge } from './lib/challengeLink';
+import { clearPendingCase, readPendingCase } from './lib/caseLink';
 
 // Heavy screens load on demand so the first screen (home → play) downloads less code.
 // Screens the first paint doesn't need are loaded when first opened (and fetched in the background once the home screen is up).
@@ -139,6 +140,10 @@ function AppContent() {
   const [guestNudgeDismissed, setGuestNudgeDismissed] = useState(false);
   // A private-challenge link was opened (?challenge=...): shown instead of the home screen until accepted or dismissed.
   const [linkChallengeId, setLinkChallengeId] = useState<string | null>(() => captureChallengeLink());
+
+  // A shared case page (/case/<id>) was played: remembered until the player is signed in (or a guest), then opened.
+  const [pendingCaseId, setPendingCaseId] = useState<string | null>(() => readPendingCase());
+  const [caseGateAsked, setCaseGateAsked] = useState(false);
 
   // Refresh the badge counts whenever the player lands on Home or the dashboard
   useEffect(() => {
@@ -424,6 +429,54 @@ function AppContent() {
     gateActionRef.current = action;
     setShowAccessGate(true);
   };
+
+  // Opens a case that came from a shared case page: the side-and-accept screen, then the investigation.
+  const startSharedCase = async (caseId: string) => {
+    clearPendingCase();
+    setPendingCaseId(null);
+    try {
+      setIsLoading(true);
+      const caseDetails = await db.cases.getCaseWithDetails(caseId);
+      if (!caseDetails) {
+        void appAlert({ title: t('app.caseNotFoundTitle'), message: t('app.caseNotFound'), tone: 'error' });
+        return;
+      }
+      setCurrentCase(caseDetails);
+      setIsCurrentCaseCustom(false);
+      setCurrentSession(null);
+      setIsQuickStart(false);
+      setRoleReturnView(null);
+      setShowHome(false);
+      setView('role-selection');
+    } catch (error) {
+      console.error('Failed to open the shared case:', error);
+      void appAlert({ title: t('app.couldntStart'), message: t('verdictScreen.tryAgain'), tone: 'error' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Play on a shared case page: a signed-in player (guests included) goes straight to the case. Anyone else
+  // is asked first, play as a guest or sign up, and the case opens as soon as they are in.
+  useEffect(() => {
+    if (!bootDone || !pendingCaseId) return;
+    if (user) {
+      void startSharedCase(pendingCaseId);
+      return;
+    }
+    if (showAuth || showAccessGate) return;
+    if (!caseGateAsked) {
+      setCaseGateAsked(true);
+      gateActionRef.current = null;
+      setShowAccessGate(true);
+    } else {
+      // They closed the question without choosing: forget the case instead of surprising them later.
+      clearPendingCase();
+      setPendingCaseId(null);
+      setCaseGateAsked(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bootDone, pendingCaseId, user, showAuth, showAccessGate, caseGateAsked]);
 
   const openAuth = (signUp: boolean) => {
     gateActionRef.current = null;

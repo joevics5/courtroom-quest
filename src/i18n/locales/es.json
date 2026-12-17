@@ -340,7 +340,8 @@
     "onlinePlayer": "Otra persona en línea",
     "sameDevice": "Mismo dispositivo",
     "backToList": "Volver a la lista",
-    "differentCase": "Elegir otro caso"
+    "differentCase": "Elegir otro caso",
+    "shareCase": "Comparte este caso"
   },
   "casefile": {
     "details": "Detalles del caso",
@@ -1414,5 +1415,25 @@
     "errLimit": "Ya usaste los cambios de hoy. Inténtalo mañana.",
     "errCoins": "Necesitas {{cost}} monedas para cambiar.",
     "errFailed": "No se pudo cambiar ahora. Inténtalo en un momento."
+  },
+  "casePage": {
+    "title": "EXPEDIENTE",
+    "loading": "Cargando el caso…",
+    "notFound": "Este caso no está disponible. Puede que se haya retirado o que el enlace sea incorrecto.",
+    "error": "No se pudo cargar el caso. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "REINTENTAR",
+    "browse": "VER TODOS LOS CASOS",
+    "play": "JUGAR ESTE CASO",
+    "statement": "DECLARACIÓN",
+    "share": "COMPARTE ESTE CASO",
+    "age_one": "{{count}} año",
+    "age_other": "{{count}} años",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil"
+    }
   }
 }

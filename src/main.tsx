@@ -12,6 +12,7 @@ installGlobalErrorReporting();
 
 const SharedTranscript = lazy(() => import('./components/SharedTranscript.tsx'));
 const WatchBoard = lazy(() => import('./components/WatchBoard.tsx'));
+const CasePage = lazy(() => import('./components/CasePage.tsx'));
 
 i18nReady.then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,6 +22,7 @@ i18nReady.then(() => createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/share/:sessionId" element={<SharedTranscript />} />
           <Route path="/watch" element={<WatchBoard />} />
+          <Route path="/case/:caseId" element={<CasePage />} />
           <Route path="/*" element={<App />} />
         </Routes>
         </Suspense>
