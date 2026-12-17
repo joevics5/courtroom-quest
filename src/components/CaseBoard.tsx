@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { db } from '../lib/database';
 import ScreenShell from './ScreenShell';
 import CaseThumb from './CaseThumb';
+import ShareCaseButton from './ShareCaseButton';
 import CaseWinners from './CaseWinners';
 import CoinAmount from './CoinAmount';
 import CaseFeeLine from './CaseFeeLine';
@@ -361,6 +362,8 @@ export default function CaseBoard({ onBack, onSelectCase, onContinueSession, onO
                         <span className="block mt-1 font-sans text-sm font-normal tracking-normal text-white/60">({ongoingCase.versus})</span>
                       )}
                     </h3>
+                    <div className="flex-none flex items-center">
+                    {ongoingCase.is_preset !== false && <ShareCaseButton caseId={ongoingCase.id} title={ongoingCase.title} />}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -372,6 +375,7 @@ export default function CaseBoard({ onBack, onSelectCase, onContinueSession, onO
                     >
                       <Trophy className="w-5 h-5" />
                     </button>
+                    </div>
                     </div>
                   </div>
 
@@ -405,17 +409,20 @@ export default function CaseBoard({ onBack, onSelectCase, onContinueSession, onO
                           <span className="block mt-1.5 font-sans text-sm font-normal tracking-normal text-white/60">{caseItem.versus}</span>
                         )}
                       </h3>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedCaseForWinners(caseItem);
-                          setShowWinnersModal(true);
-                        }}
-                        className="p-2 text-white/55 hover:text-[#FFD43B] hover:bg-[#FFD43B]/10 rounded-lg transition-colors"
-                        title={t('board.viewWinners')}
-                      >
-                        <Trophy className="w-5 h-5" />
-                      </button>
+                      <div className="flex-none flex items-center">
+                        {caseItem.is_preset !== false && <ShareCaseButton caseId={caseItem.id} title={caseItem.title} />}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedCaseForWinners(caseItem);
+                            setShowWinnersModal(true);
+                          }}
+                          className="p-2 text-white/55 hover:text-[#FFD43B] hover:bg-[#FFD43B]/10 rounded-lg transition-colors"
+                          title={t('board.viewWinners')}
+                        >
+                          <Trophy className="w-5 h-5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 

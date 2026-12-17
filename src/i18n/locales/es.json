@@ -264,14 +264,15 @@
     "cancelInvite": "Cancelar invitación",
     "viewWinners": "Ver ganadores",
     "lastPlayed": "Última partida {{when}}",
-    "continueGame": "Continuar partida",
+    "continueGame": "Continuar caso",
     "defendant": "Acusado/a: ",
     "unknown": "Desconocido",
     "chooseCase": "Elegir este caso",
-    "caseDetails": "Detalles del caso",
+    "caseDetails": "Resumen del caso",
     "fallbackCase": "Tu caso",
     "fallbackChallenge": "Reto",
-    "fallbackInvite": "Invitación"
+    "fallbackInvite": "Invitación",
+    "shareCase": "Comparte este caso"
   },
   "verdict": {
     "guilty": "Culpable",
@@ -344,7 +345,7 @@
     "shareCase": "Comparte este caso"
   },
   "casefile": {
-    "details": "Detalles del caso",
+    "details": "Resumen del caso",
     "back": "Volver",
     "background": "ANTECEDENTES",
     "writtenTestimony": "DECLARACIÓN ESCRITA",
@@ -1435,5 +1436,8 @@
       "medium": "Media",
       "hard": "Difícil"
     }
+  },
+  "shareCase": {
+    "message": "¿Crees que puedes ganar este? Acepta «{{title}}» en Courtroom Gambit: lee el resumen del caso, interroga a los testigos y lucha por el veredicto."
   }
 }

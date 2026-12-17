@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { supabase } from './supabase';
 
 /**
@@ -120,7 +121,7 @@ export async function fetchPublicCase(caseId: string): Promise<PublicCase | null
   return { case: d.case as PublicCaseInfo, witnesses: d.witnesses ?? [], evidence: d.evidence ?? [] };
 }
 
-/** Text to send along with the link. */
+/** The line sent along with a case's link: it says what to do, not just what the link is. */
 export function caseShareText(title: string): string {
-  return `${title} · Courtroom Gambit`;
+  return i18n.t('shareCase.message', { title });
 }

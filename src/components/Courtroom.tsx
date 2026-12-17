@@ -3128,7 +3128,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
               onClick={() => setDefenceModalTab('case')}
               className={`${gameButton(activeModalTab === 'case' ? 'gold' : 'ghost', 'sm')} flex-1`}
             >
-              Case details
+              {t('casefile.details')}
             </button>
           </div>
 

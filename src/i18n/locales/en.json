@@ -264,14 +264,15 @@
     "cancelInvite": "Cancel invite",
     "viewWinners": "View winners",
     "lastPlayed": "Last played {{when}}",
-    "continueGame": "Continue Game",
+    "continueGame": "Continue Case",
     "defendant": "Defendant: ",
     "unknown": "Unknown",
     "chooseCase": "Choose This Case",
-    "caseDetails": "Case Details",
+    "caseDetails": "Case Brief",
     "fallbackCase": "Your case",
     "fallbackChallenge": "Challenge",
-    "fallbackInvite": "Invitation"
+    "fallbackInvite": "Invitation",
+    "shareCase": "Share this case"
   },
   "verdict": {
     "guilty": "Guilty",
@@ -344,7 +345,7 @@
     "shareCase": "Share this case"
   },
   "casefile": {
-    "details": "Case details",
+    "details": "Case brief",
     "back": "Back",
     "background": "BACKGROUND",
     "writtenTestimony": "WRITTEN TESTIMONY",
@@ -1435,5 +1436,8 @@
       "medium": "Medium",
       "hard": "Hard"
     }
+  },
+  "shareCase": {
+    "message": "Think you can win this one? Take on “{{title}}” in Courtroom Gambit: read the case brief, question the witnesses and fight for the verdict."
   }
 }

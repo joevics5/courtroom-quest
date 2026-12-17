@@ -24,9 +24,9 @@ const caseFile: CaseFileData = {
 };
 
 describe('case details inside the trial pop-ups', () => {
-  it('shows a Case details tab with the case, relief and every witness', () => {
+  it('shows a Case brief tab with the case, relief and every witness', () => {
     render(<WitnessSelector witnesses={[witness]} witnessesCalled={[]} onSelect={vi.fn()} onSkip={vi.fn()} caseFile={caseFile} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Case details' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Case brief' }));
     expect(screen.getByText('A lunch went missing.')).toBeTruthy();
     expect(screen.getByText('Convict Gary of petty theft')).toBeTruthy();
     expect(screen.getByText('Gary Whitlock')).toBeTruthy();
@@ -53,7 +53,7 @@ describe('case details inside the trial pop-ups', () => {
     fireEvent.click(screen.getByLabelText('View Camera Still'));
     expect(screen.getByText('Timestamp 12:04')).toBeTruthy();
     fireEvent.click(screen.getByText('Back'));
-    fireEvent.click(screen.getByRole('tab', { name: 'Case details' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Case brief' }));
     fireEvent.click(screen.getByLabelText('View Receipt'));
     expect(screen.getByText('Lunchbox $14')).toBeTruthy();
   });
@@ -61,7 +61,7 @@ describe('case details inside the trial pop-ups', () => {
   it('still selects as before, and works without a case file', () => {
     const onSelect = vi.fn();
     render(<WitnessSelector witnesses={[witness]} witnessesCalled={[]} onSelect={onSelect} onSkip={vi.fn()} />);
-    expect(screen.queryByRole('tab', { name: 'Case details' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Case brief' })).toBeNull();
     fireEvent.click(screen.getByText('Maya Chen'));
     expect(onSelect).toHaveBeenCalledWith(witness);
   });
