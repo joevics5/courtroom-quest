@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { newlineOnTab, tabsToNewlines } from './textareaKeys';
+import { isTouchOnlyDevice, newlineOnTab, placeholderForDevice, sendsOnEnter, tabsToNewlines } from './textareaKeys';
 
 function key(over: Partial<Parameters<typeof newlineOnTab>[0]> = {}, sel = [5, 5]) {
   return {
@@ -63,5 +63,64 @@ describe('tabsToNewlines (phone keyboards that type a tab character)', () => {
     const setValue = vi.fn();
     tabsToNewlines({ target: { value: 'a\tb\tc', selectionStart: 5 } }, setValue);
     expect(setValue).toHaveBeenCalledWith('a\nb\nc');
+  });
+});
+
+// Pretends to be a phone (fingers only) or a computer (mouse / trackpad present).
+function device(kind: 'phone' | 'computer' | 'touch-laptop') {
+  const matches: Record<string, boolean> = {
+    '(pointer: coarse)': kind !== 'computer',
+    '(any-pointer: fine)': kind !== 'phone'
+  };
+  window.matchMedia = vi.fn((q: string) => ({ matches: !!matches[q], media: q })) as unknown as typeof window.matchMedia;
+}
+const enter = (over: Record<string, unknown> = {}) => ({ key: 'Enter', shiftKey: false, nativeEvent: { isComposing: false }, ...over });
+
+describe('Enter key: plain text box on a phone, send on a computer', () => {
+  it('recognises a phone as touch only, but not a computer or a touch laptop', () => {
+    device('phone');
+    expect(isTouchOnlyDevice()).toBe(true);
+    device('computer');
+    expect(isTouchOnlyDevice()).toBe(false);
+    device('touch-laptop');
+    expect(isTouchOnlyDevice()).toBe(false);
+  });
+
+  it('on a phone Enter is never a send, so it makes a new line', () => {
+    device('phone');
+    expect(sendsOnEnter(enter())).toBe(false);
+    expect(sendsOnEnter(enter({ shiftKey: true }))).toBe(false);
+  });
+
+  it('on a computer Enter sends and Shift+Enter makes a new line', () => {
+    device('computer');
+    expect(sendsOnEnter(enter())).toBe(true);
+    expect(sendsOnEnter(enter({ shiftKey: true }))).toBe(false);
+  });
+
+  it('a touch laptop keeps Enter-to-send', () => {
+    device('touch-laptop');
+    expect(sendsOnEnter(enter())).toBe(true);
+  });
+
+  it('never sends while a word is still being composed, or for other keys', () => {
+    device('computer');
+    expect(sendsOnEnter(enter({ nativeEvent: { isComposing: true } }))).toBe(false);
+    expect(sendsOnEnter(enter({ key: 'a' }))).toBe(false);
+  });
+
+  it('drops the "new line" hint from the placeholder on a phone only', () => {
+    const text = 'Ask the witness a question... (Tab or Shift+Enter for a new line)';
+    device('phone');
+    expect(placeholderForDevice(text)).toBe('Ask the witness a question...');
+    expect(placeholderForDevice('Ask Dana a question…')).toBe('Ask Dana a question…');
+    device('computer');
+    expect(placeholderForDevice(text)).toBe(text);
+  });
+
+  it('is safe where the browser has no media queries', () => {
+    window.matchMedia = undefined as unknown as typeof window.matchMedia; // an old browser
+    expect(isTouchOnlyDevice()).toBe(false);
+    expect(sendsOnEnter(enter())).toBe(true);
   });
 });

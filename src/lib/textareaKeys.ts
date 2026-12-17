@@ -43,3 +43,28 @@ export function tabsToNewlines(
   // a tab and a new line are both one character, so the cursor stays where it was
   requestAnimationFrame(() => el.setSelectionRange?.(caret, caret));
 }
+
+/**
+ * A phone or tablet used with fingers only: no mouse, trackpad or other fine pointer.
+ * (Laptops with a touch screen and phones with a Bluetooth mouse still count as having a fine pointer.)
+ */
+export function isTouchOnlyDevice(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+}
+
+/**
+ * Should this key press send the message?
+ * On a computer, Enter sends (Shift+Enter makes a new line). On a phone the box is a plain text box:
+ * Enter makes a new line and the on-screen button sends. Enter while a keyboard is still composing a word
+ * (predictive text, other alphabets) is never a send.
+ */
+export function sendsOnEnter(e: { key: string; shiftKey: boolean; nativeEvent?: { isComposing?: boolean } }): boolean {
+  if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent?.isComposing) return false;
+  return !isTouchOnlyDevice();
+}
+
+/** The hint at the end of a placeholder, e.g. "(Tab or Shift+Enter for a new line)", doesn't apply to a phone. */
+export function placeholderForDevice(text: string): string {
+  return isTouchOnlyDevice() ? text.replace(/\s*\([^)]*\)\s*$/, '') : text;
+}

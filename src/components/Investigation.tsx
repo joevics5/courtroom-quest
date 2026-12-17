@@ -1,4 +1,4 @@
-import { newlineOnTab, tabsToNewlines } from '../lib/textareaKeys';
+import { newlineOnTab, placeholderForDevice, sendsOnEnter, tabsToNewlines } from '../lib/textareaKeys';
 import { Trans, useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from 'react';
 import GameTip from './GameTip';
@@ -337,12 +337,12 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                   onChange={(e) => tabsToNewlines(e, setQuestion)}
                   onKeyDown={(e) => {
                     if (newlineOnTab(e, question, setQuestion) !== null) return;
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (sendsOnEnter(e)) {
                       e.preventDefault();
                       handleAskQuestion();
                     }
                   }}
-                  placeholder={t('invest.placeholder', { name: selectedWitness.name.split(' ')[0] })}
+                  placeholder={placeholderForDevice(t('invest.placeholder', { name: selectedWitness.name.split(' ')[0] }))}
                   disabled={isQuestioningLoading}
                   rows={2}
                   className="w-full px-4 py-3 pr-12 bg-black/50 border border-white/20 rounded-2xl text-white placeholder-white/35 focus:outline-none focus:border-[#FFD43B] resize-none"

@@ -1,4 +1,4 @@
-import { newlineOnTab, tabsToNewlines } from '../lib/textareaKeys';
+import { newlineOnTab, placeholderForDevice, sendsOnEnter, tabsToNewlines } from '../lib/textareaKeys';
 import { useTranslation } from 'react-i18next';
 import { phaseLabel } from '../lib/phaseLabel';
 import { verdictText } from '../lib/verdictUtils';
@@ -2989,12 +2989,12 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                          onChange={(e) => { tabsToNewlines(e, setInput); if (redirectHint) setRedirectHint(null); }}
                          onKeyDown={(e) => {
                            if (newlineOnTab(e, input, setInput) !== null) return;
-                           if (e.key === 'Enter' && !e.shiftKey) {
+                           if (sendsOnEnter(e)) {
                              e.preventDefault();
                              handleSubmit();
                            }
                          }}
-                         placeholder={
+                         placeholder={placeholderForDevice(
                            restLabel
                              ? t('court.draftRest', { rest: restLabel })
                              : turnState?.current_phase_type === 'redirect'
@@ -3002,7 +3002,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                              : turnState?.current_phase_type === 'direct' || turnState?.current_phase_type === 'cross'
                              ? t('court.phQuestion')
                              : t('court.phStatement')
-                         }
+                         )}
                          disabled={!inputOpen}
                          maxLength={turnState?.current_phase_type === 'redirect' ? REDIRECT_MAX_CHARS : undefined}
                          rows={2}
