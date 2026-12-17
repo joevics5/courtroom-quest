@@ -1438,6 +1438,6 @@
     }
   },
   "shareCase": {
-    "message": "Think you can win this one? Take on “{{title}}” in Courtroom Gambit: read the case brief, question the witnesses and fight for the verdict."
+    "message": "Think you can win “{{title}}”? Play as defense or prosecution in court."
   }
 }

@@ -22,7 +22,7 @@ describe('ShareCaseButton', () => {
     const arg = share.mock.calls[0][0];
     expect(arg.url).toBe(LINK);
     expect(arg.text).toContain('The Bake Sale Treasurer');
-    expect(arg.text).toMatch(/question the witnesses/i);
+    expect(arg.text).toBe('Think you can win “The Bake Sale Treasurer”? Play as defense or prosecution in court.');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

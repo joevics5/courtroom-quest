@@ -1438,6 +1438,6 @@
     }
   },
   "shareCase": {
-    "message": "¿Crees que puedes ganar este? Acepta «{{title}}» en Courtroom Gambit: lee el resumen del caso, interroga a los testigos y lucha por el veredicto."
+    "message": "¿Crees que puedes ganar «{{title}}»? Juega como defensa o fiscalía en el tribunal."
   }
 }
