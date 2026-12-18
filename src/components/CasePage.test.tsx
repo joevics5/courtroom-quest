@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const mocks = vi.hoisted(() => ({ fetchPublicCase: vi.fn() }));
 vi.mock('./ScreenShell', () => ({
@@ -19,12 +19,17 @@ const data = {
   evidence: [{ id: 'e1', exhibit_label: 'Exhibit A', title: 'Cash box ledger', description: 'A paper ledger.', evidence_type: 'documents', content: 'Fri: $400', file_url: null }]
 };
 
+function Home() {
+  const state = useLocation().state as { pendingCase?: unknown } | null;
+  return <div>app home <span data-testid="carried">{JSON.stringify(state?.pendingCase ?? null)}</span></div>;
+}
+
 function open(path = `/case/${ID}`) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/case/:caseId" element={<CasePage />} />
-        <Route path="/" element={<div>app home</div>} />
+        <Route path="/" element={<Home />} />
       </Routes>
     </MemoryRouter>
   );
@@ -77,6 +82,16 @@ describe('CasePage', () => {
     open(`/case/${ID}?side=banana`);
     await screen.findByText('Money went missing.');
     expect(screen.getAllByRole('button', { name: /PLAY THIS CASE/i }).length).toBeGreaterThan(0);
+  });
+
+  it('also carries the case in the page change, in case the browser cannot save it', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('private mode'); });
+    open(`/case/${ID}?side=defend`);
+    await screen.findByText('Money went missing.');
+    fireEvent.click(screen.getAllByRole('button', { name: /PLAY AS DEFENSE/i })[0]);
+    expect(JSON.parse((await screen.findByTestId('carried')).textContent!)).toEqual({ id: ID, side: 'defense' });
+    setItem.mockRestore();
   });
 
   it('says so when the case is not available, and never calls the server for a bad id', async () => {

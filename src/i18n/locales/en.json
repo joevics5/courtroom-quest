@@ -1308,7 +1308,8 @@
     "upgradesMsg": "Paid plans aren't available just yet. Hang tight!",
     "allRise": "ALL RISE…",
     "loading": "Loading",
-    "judgeAssigned": "Judge {{name}} has been assigned this case."
+    "judgeAssigned": "Judge {{name}} has been assigned this case.",
+    "sideFailed": "We couldn't start that side. Choose a side again to try once more."
   },
   "gate": {
     "title": "Upgrade to access {{feature}}",

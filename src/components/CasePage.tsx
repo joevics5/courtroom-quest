@@ -46,7 +46,7 @@ export default function CasePage() {
   // Play: remember the case and hand over to the app, which asks "guest or sign up" if needed and opens it.
   const play = (chosen: CaseSide | null = side) => {
     rememberPendingCase(caseId, chosen);
-    navigate('/');
+    navigate('/', { state: { pendingCase: { id: caseId, side: chosen } } });
   };
   const sideName = (s: CaseSide) => t(s === 'prosecution' ? 'roles.prosecution' : 'roles.defense');
 

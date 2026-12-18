@@ -1308,7 +1308,8 @@
     "upgradesMsg": "Los planes de pago aún no están disponibles. ¡Un poco de paciencia!",
     "allRise": "PÓNGANSE DE PIE…",
     "loading": "Cargando",
-    "judgeAssigned": "Se asignó a {{name}} como juez/a de este caso."
+    "judgeAssigned": "Se asignó a {{name}} como juez/a de este caso.",
+    "sideFailed": "No pudimos empezar con ese lado. Elige un lado de nuevo para intentarlo otra vez."
   },
   "gate": {
     "title": "Mejora tu plan para acceder a {{feature}}",

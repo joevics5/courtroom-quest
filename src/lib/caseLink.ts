@@ -57,6 +57,16 @@ export function rememberPendingCase(id: string, side: CaseSide | null = null, no
   }
 }
 
+/**
+ * The same information, carried in the page change itself (history state). It is a backup for the saved copy:
+ * if the browser refuses to save anything (private mode), Play still opens the case.
+ */
+export function pendingCaseFromState(state: unknown): PendingCase | null {
+  const p = (state as { pendingCase?: { id?: unknown; side?: unknown } } | null)?.pendingCase;
+  if (!p || !isCaseId(p.id)) return null;
+  return { id: p.id, side: parseSide(p.side) };
+}
+
 export function readPendingCase(now: number = Date.now()): PendingCase | null {
   try {
     const raw = window.localStorage.getItem(PENDING_KEY);

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('./supabase', () => ({ supabase: { rpc } }));
 
-import { buildCaseLink, clearPendingCase, fetchPublicCase, isCaseId, parseSide, readPendingCase, rememberPendingCase } from './caseLink';
+import { buildCaseLink, clearPendingCase, fetchPublicCase, isCaseId, parseSide, pendingCaseFromState, readPendingCase, rememberPendingCase } from './caseLink';
 
 const ID = 'e0000000-0000-4000-8000-000000000009';
 
@@ -53,6 +53,13 @@ describe('case links', () => {
     expect(readPendingCase()).toEqual({ id: ID, side: 'defense' });
     window.localStorage.setItem('cq_pending_case', JSON.stringify({ id: ID, side: 'hacker', at: Date.now() }));
     expect(readPendingCase()).toEqual({ id: ID, side: null });
+  });
+
+  it('reads the backup carried in the page change, and ignores a bad one', () => {
+    expect(pendingCaseFromState({ pendingCase: { id: ID, side: 'prosecution' } })).toEqual({ id: ID, side: 'prosecution' });
+    expect(pendingCaseFromState({ pendingCase: { id: ID, side: 'x' } })).toEqual({ id: ID, side: null });
+    expect(pendingCaseFromState({ pendingCase: { id: 'nope' } })).toBeNull();
+    expect(pendingCaseFromState(null)).toBeNull();
   });
 
   it('ignores a damaged remembered value', () => {

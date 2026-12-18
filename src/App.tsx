@@ -36,7 +36,8 @@ import { supabase } from './lib/supabase';
 import { whenIdle } from './lib/whenIdle';
 import { markTutorialSeen, tutorialAlreadySeen } from './lib/tutorialSeen';
 import { captureChallengeLink, clearPendingChallenge } from './lib/challengeLink';
-import { clearPendingCase, readPendingCase, type CaseSide, type PendingCase } from './lib/caseLink';
+import { clearPendingCase, pendingCaseFromState, readPendingCase, type CaseSide, type PendingCase } from './lib/caseLink';
+import { useLocation } from 'react-router-dom';
 
 // Heavy screens load on demand so the first screen (home → play) downloads less code.
 // Screens the first paint doesn't need are loaded when first opened (and fetched in the background once the home screen is up).
@@ -142,7 +143,8 @@ function AppContent() {
   const [linkChallengeId, setLinkChallengeId] = useState<string | null>(() => captureChallengeLink());
 
   // A shared case page (/case/<id>) was played: remembered until the player is signed in (or a guest), then opened.
-  const [pendingCase, setPendingCase] = useState<PendingCase | null>(() => readPendingCase());
+  const routeLocation = useLocation();
+  const [pendingCase, setPendingCase] = useState<PendingCase | null>(() => readPendingCase() ?? pendingCaseFromState(routeLocation.state));
   // A link that named a side (?side=prosecute / ?side=defend): the case opens straight into the investigation on it.
   const [sharedSide, setSharedSide] = useState<CaseSide | null>(null);
   const [caseGateAsked, setCaseGateAsked] = useState(false);
@@ -985,7 +987,9 @@ function AppContent() {
         setCurrentSession(updatedSession);
       }
     } catch (error) {
+      // Stay on this screen: the player can pick a side (or the same one again) and press the button.
       console.error('Failed to create session:', error);
+      void appAlert({ title: t('app.couldntStart'), message: t('app.sideFailed'), tone: 'error' });
       return;
     }
 
