@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { reliefRows } from '../lib/requestedRelief';
 import type { RequestedRelief } from '../types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Shield, Gavel, FileText, ArrowLeft, X, ChevronDown, ChevronUp, FileStack, Users, Loader2, Scale, Share2 } from 'lucide-react';
 import { db } from '../lib/database';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,6 +24,9 @@ interface Props {
   /** What the prosecution / claimant is asking the judge to grant. */
   relief?: RequestedRelief | null;
   onSelect: (role: PlayerRole) => void;
+  /** The link named a side: take it as soon as the screen opens (once), skipping the choice. */
+  autoSide?: PlayerRole | null;
+  onAutoSide?: () => void;
   onCancel: () => void;
   /** Switch this case to a two-player mode instead of playing the AI */
   onSwitchMode?: (mode: 'online' | 'local') => void;
@@ -48,7 +51,7 @@ const ROLE_STYLE = {
   }
 };
 
-export default function CasePreview({ caseId, caseTitle, caseText, defendantName, relief, onSelect, onCancel, onSwitchMode, onlineDisabled, playerWins = 0, quickStart = false }: Props) {
+export default function CasePreview({ caseId, caseTitle, caseText, defendantName, relief, onSelect, autoSide, onAutoSide, onCancel, onSwitchMode, onlineDisabled, playerWins = 0, quickStart = false }: Props) {
   const { t, i18n } = useTranslation();
   const lower = (text: string) => text.toLocaleLowerCase(i18n.resolvedLanguage);
   const { user } = useAuth();
@@ -58,6 +61,16 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
   const [filesExpanded, setFilesExpanded] = useState(false);
   const [chargesExpanded, setChargesExpanded] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+
+  // A link with ?side=... already chose: start on that side once, and forget it so going back isn't skipped.
+  const autoSideUsed = useRef(false);
+  useEffect(() => {
+    if (!autoSide || autoSideUsed.current) return;
+    autoSideUsed.current = true;
+    onAutoSide?.();
+    onSelect(autoSide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSide]);
   const [filesLoading, setFilesLoading] = useState(false);
   const [filesLoaded, setFilesLoaded] = useState(false);
   const [evidence, setEvidence] = useState<Evidence[]>([]);

@@ -49,8 +49,34 @@ describe('CasePage', () => {
     open();
     await screen.findByText('Money went missing.');
     fireEvent.click(screen.getAllByRole('button', { name: /PLAY THIS CASE/i })[0]);
-    expect(readPendingCase()).toBe(ID);
+    expect(readPendingCase()).toEqual({ id: ID, side: null });
     expect(await screen.findByText('app home')).toBeInTheDocument();
+  });
+
+  it('with ?side=prosecute the button says so and Play remembers that side', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    open(`/case/${ID}?side=prosecute`);
+    await screen.findByText('Money went missing.');
+    const play = screen.getAllByRole('button', { name: /PLAY AS PROSECUTION/i })[0];
+    expect(screen.queryByRole('button', { name: /PLAY THIS CASE/i })).toBeNull();
+    fireEvent.click(play);
+    expect(readPendingCase()).toEqual({ id: ID, side: 'prosecution' });
+  });
+
+  it('with ?side=defend, and a way to take the other side instead', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    open(`/case/${ID}?side=defend`);
+    await screen.findByText('Money went missing.');
+    expect(screen.getAllByRole('button', { name: /PLAY AS DEFENSE/i }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: /play as the prosecution/i })[0]);
+    expect(readPendingCase()).toEqual({ id: ID, side: 'prosecution' });
+  });
+
+  it('ignores a side it does not know', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    open(`/case/${ID}?side=banana`);
+    await screen.findByText('Money went missing.');
+    expect(screen.getAllByRole('button', { name: /PLAY THIS CASE/i }).length).toBeGreaterThan(0);
   });
 
   it('says so when the case is not available, and never calls the server for a bad id', async () => {

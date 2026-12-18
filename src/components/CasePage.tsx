@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FileText, Play, User } from 'lucide-react';
 import ScreenShell from './ScreenShell';
 import ShareLinkBox from './ShareLinkBox';
 import { PANEL, PANEL_SOFT, gameButton } from './ui';
 import { parseFileUrls, isImageUrl } from '../lib/caseImages';
-import { buildCaseLink, caseShareText, fetchPublicCase, isCaseId, rememberPendingCase, type PublicCase } from '../lib/caseLink';
+import { buildCaseLink, caseShareText, fetchPublicCase, isCaseId, parseSide, rememberPendingCase, type CaseSide, type PublicCase } from '../lib/caseLink';
 
 const HEADING = 'text-[11px] font-black tracking-widest text-[#FFD43B] mb-1.5';
 const formatType = (type: string) => type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -19,6 +19,9 @@ export default function CasePage() {
   const { t } = useTranslation();
   const { caseId = '' } = useParams<{ caseId: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // ?side=prosecute or ?side=defend (from a blog button, say): Play then goes straight in on that side.
+  const side = parseSide(searchParams.get('side'));
   const [data, setData] = useState<PublicCase | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
 
@@ -41,10 +44,11 @@ export default function CasePage() {
   const goHome = () => navigate('/');
 
   // Play: remember the case and hand over to the app, which asks "guest or sign up" if needed and opens it.
-  const play = () => {
-    rememberPendingCase(caseId);
+  const play = (chosen: CaseSide | null = side) => {
+    rememberPendingCase(caseId, chosen);
     navigate('/');
   };
+  const sideName = (s: CaseSide) => t(s === 'prosecution' ? 'roles.prosecution' : 'roles.defense');
 
   if (state !== 'ready' || !data) {
     return (
@@ -95,9 +99,16 @@ export default function CasePage() {
           )}
         </div>
 
-        <button type="button" onClick={play} className={`${gameButton('gold', 'md')} w-full !text-3xl !py-5 gap-3`}>
-          <Play className="w-8 h-8" aria-hidden="true" /> {t('casePage.play')}
-        </button>
+        <div>
+          <button type="button" onClick={() => play()} className={`${gameButton('gold', 'md')} w-full !text-3xl !py-5 gap-3`}>
+            <Play className="w-8 h-8" aria-hidden="true" /> {side ? t('casePage.playAs', { side: sideName(side).toUpperCase() }) : t('casePage.play')}
+          </button>
+          {side && (
+            <button type="button" onClick={() => play(side === 'prosecution' ? 'defense' : 'prosecution')} className="block w-full mt-2 text-sm text-white/60 underline">
+              {t('casePage.otherSide', { side: sideName(side === 'prosecution' ? 'defense' : 'prosecution') })}
+            </button>
+          )}
+        </div>
 
         {data.witnesses.length > 0 && (
           <section>
@@ -172,9 +183,16 @@ export default function CasePage() {
           </section>
         )}
 
-        <button type="button" onClick={play} className={`${gameButton('gold', 'md')} w-full !text-3xl !py-5 gap-3`}>
-          <Play className="w-8 h-8" aria-hidden="true" /> {t('casePage.play')}
-        </button>
+        <div>
+          <button type="button" onClick={() => play()} className={`${gameButton('gold', 'md')} w-full !text-3xl !py-5 gap-3`}>
+            <Play className="w-8 h-8" aria-hidden="true" /> {side ? t('casePage.playAs', { side: sideName(side).toUpperCase() }) : t('casePage.play')}
+          </button>
+          {side && (
+            <button type="button" onClick={() => play(side === 'prosecution' ? 'defense' : 'prosecution')} className="block w-full mt-2 text-sm text-white/60 underline">
+              {t('casePage.otherSide', { side: sideName(side === 'prosecution' ? 'defense' : 'prosecution') })}
+            </button>
+          )}
+        </div>
 
         <div className={PANEL_SOFT + ' p-4'}>
           <h2 className={HEADING}>{t('casePage.share')}</h2>

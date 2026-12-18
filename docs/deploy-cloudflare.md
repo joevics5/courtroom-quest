@@ -27,3 +27,13 @@ To check after a deploy: `curl -sI "https://courtroomgambit.app/x?a=1"` should s
 - Paystack: make sure the checkout return address points to the new address.
 
 `vercel.json` can stay until you switch over; Cloudflare ignores it and Vercel ignores `wrangler.jsonc` and `public/_headers`.
+
+## Case links with a side (for the blog and campaigns)
+`https://www.courtroomgambit.app/case/<case id>` opens a case's public page. Add a side to send the player straight in:
+
+- `...?side=prosecute` plays the prosecution
+- `...?side=defend` plays the defense
+
+The page's button then reads "PLAY AS PROSECUTION / DEFENSE". After the guest or sign-up choice the player lands in the
+investigation on that side (no side-picking screen). Anything else after `side=` is ignored and the normal page shows.
+Case ids are on the case page link ("Share this case" in the app) or in the `cases` table.

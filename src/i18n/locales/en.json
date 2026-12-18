@@ -1435,7 +1435,9 @@
       "easy": "Easy",
       "medium": "Medium",
       "hard": "Hard"
-    }
+    },
+    "playAs": "PLAY AS {{side}}",
+    "otherSide": "Or play as the {{side}}"
   },
   "shareCase": {
     "message": "Think you can win “{{title}}”? Play as defense or prosecution in court."

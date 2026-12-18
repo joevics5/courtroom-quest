@@ -25,29 +25,48 @@ export function isCaseId(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
 }
 
-/** The shareable link for a case. */
-export function buildCaseLink(caseId: string, origin: string = SITE_URL): string {
-  return `${origin.replace(/\/+$/, '')}/case/${caseId}`;
+/** Which side a link sends the player to. In the address it is written ?side=prosecute or ?side=defend. */
+export type CaseSide = 'prosecution' | 'defense';
+
+/** Reads the side from a link, forgivingly (prosecute / prosecution, defend / defense / defence, any case). */
+export function parseSide(value: unknown): CaseSide | null {
+  if (typeof value !== 'string') return null;
+  const v = value.trim().toLowerCase();
+  if (v === 'prosecute' || v === 'prosecution' || v === 'prosecutor') return 'prosecution';
+  if (v === 'defend' || v === 'defense' || v === 'defence') return 'defense';
+  return null;
 }
 
-export function rememberPendingCase(id: string, now: number = Date.now()): void {
+/** The shareable link for a case, optionally for one side: .../case/<id>?side=prosecute or ?side=defend. */
+export function buildCaseLink(caseId: string, origin: string = SITE_URL, side?: CaseSide | null): string {
+  const base = `${origin.replace(/\/+$/, '')}/case/${caseId}`;
+  return side ? `${base}?side=${side === 'prosecution' ? 'prosecute' : 'defend'}` : base;
+}
+
+export interface PendingCase {
+  id: string;
+  /** Set when the link named a side: the player goes straight into the investigation on that side. */
+  side: CaseSide | null;
+}
+
+export function rememberPendingCase(id: string, side: CaseSide | null = null, now: number = Date.now()): void {
   try {
-    window.localStorage.setItem(PENDING_KEY, JSON.stringify({ id, at: now }));
+    window.localStorage.setItem(PENDING_KEY, JSON.stringify({ id, side, at: now }));
   } catch {
     /* private mode: the case just won't survive a reload */
   }
 }
 
-export function readPendingCase(now: number = Date.now()): string | null {
+export function readPendingCase(now: number = Date.now()): PendingCase | null {
   try {
     const raw = window.localStorage.getItem(PENDING_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { id?: unknown; at?: unknown };
+    const parsed = JSON.parse(raw) as { id?: unknown; side?: unknown; at?: unknown };
     if (!isCaseId(parsed.id) || typeof parsed.at !== 'number' || now - parsed.at > PENDING_TTL_MS) {
       window.localStorage.removeItem(PENDING_KEY);
       return null;
     }
-    return parsed.id;
+    return { id: parsed.id, side: parseSide(parsed.side) };
   } catch {
     return null;
   }

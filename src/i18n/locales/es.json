@@ -1435,7 +1435,9 @@
       "easy": "Fácil",
       "medium": "Media",
       "hard": "Difícil"
-    }
+    },
+    "playAs": "JUGAR COMO {{side}}",
+    "otherSide": "O juega como {{side}}"
   },
   "shareCase": {
     "message": "¿Crees que puedes ganar «{{title}}»? Juega como defensa o fiscalía en el tribunal."

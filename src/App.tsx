@@ -36,7 +36,7 @@ import { supabase } from './lib/supabase';
 import { whenIdle } from './lib/whenIdle';
 import { markTutorialSeen, tutorialAlreadySeen } from './lib/tutorialSeen';
 import { captureChallengeLink, clearPendingChallenge } from './lib/challengeLink';
-import { clearPendingCase, readPendingCase } from './lib/caseLink';
+import { clearPendingCase, readPendingCase, type CaseSide, type PendingCase } from './lib/caseLink';
 
 // Heavy screens load on demand so the first screen (home → play) downloads less code.
 // Screens the first paint doesn't need are loaded when first opened (and fetched in the background once the home screen is up).
@@ -142,7 +142,9 @@ function AppContent() {
   const [linkChallengeId, setLinkChallengeId] = useState<string | null>(() => captureChallengeLink());
 
   // A shared case page (/case/<id>) was played: remembered until the player is signed in (or a guest), then opened.
-  const [pendingCaseId, setPendingCaseId] = useState<string | null>(() => readPendingCase());
+  const [pendingCase, setPendingCase] = useState<PendingCase | null>(() => readPendingCase());
+  // A link that named a side (?side=prosecute / ?side=defend): the case opens straight into the investigation on it.
+  const [sharedSide, setSharedSide] = useState<CaseSide | null>(null);
   const [caseGateAsked, setCaseGateAsked] = useState(false);
 
   // Refresh the badge counts whenever the player lands on Home or the dashboard
@@ -431,9 +433,9 @@ function AppContent() {
   };
 
   // Opens a case that came from a shared case page: the side-and-accept screen, then the investigation.
-  const startSharedCase = async (caseId: string) => {
+  const startSharedCase = async (caseId: string, side: CaseSide | null) => {
     clearPendingCase();
-    setPendingCaseId(null);
+    setPendingCase(null);
     try {
       setIsLoading(true);
       const caseDetails = await db.cases.getCaseWithDetails(caseId);
@@ -447,6 +449,7 @@ function AppContent() {
       setIsQuickStart(false);
       setRoleReturnView(null);
       setShowHome(false);
+      setSharedSide(side);
       setView('role-selection');
     } catch (error) {
       console.error('Failed to open the shared case:', error);
@@ -459,9 +462,9 @@ function AppContent() {
   // Play on a shared case page: a signed-in player (guests included) goes straight to the case. Anyone else
   // is asked first, play as a guest or sign up, and the case opens as soon as they are in.
   useEffect(() => {
-    if (!bootDone || !pendingCaseId) return;
+    if (!bootDone || !pendingCase) return;
     if (user) {
-      void startSharedCase(pendingCaseId);
+      void startSharedCase(pendingCase.id, pendingCase.side);
       return;
     }
     if (showAuth || showAccessGate) return;
@@ -472,11 +475,11 @@ function AppContent() {
     } else {
       // They closed the question without choosing: forget the case instead of surprising them later.
       clearPendingCase();
-      setPendingCaseId(null);
+      setPendingCase(null);
       setCaseGateAsked(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bootDone, pendingCaseId, user, showAuth, showAccessGate, caseGateAsked]);
+  }, [bootDone, pendingCase, user, showAuth, showAccessGate, caseGateAsked]);
 
   const openAuth = (signUp: boolean) => {
     gateActionRef.current = null;
@@ -1468,6 +1471,8 @@ function AppContent() {
           defendantName={currentCase.defendant_name || (currentCase.truth_state as any)?.defendant_name}
           relief={currentCase.requested_relief}
           onSelect={handleRoleSelect}
+          autoSide={sharedSide}
+          onAutoSide={() => setSharedSide(null)}
           quickStart={isQuickStart}
           playerWins={userProfile?.wins_count ?? 0}
           onCancel={handleCloseCasePreview}
