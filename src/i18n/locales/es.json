@@ -1299,9 +1299,9 @@
     "challengeAccepted": "Tu oponente se unió. Encuentra la nueva partida en Mis partidas.",
     "loadingCase": "Cargando caso...",
     "keepPlaying": "SIGUE JUGANDO",
-    "keepPlayingMsg": "Jugaste {{count}} partidas como invitado. Crea una cuenta gratis para seguir jugando y conservar tus victorias y tu rango.",
+    "keepPlayingMsg": "Esa fue tu partida gratis como invitado. Crea una cuenta gratis para seguir jugando y conservar tus victorias y tu rango.",
     "niceTrial": "BUEN JUICIO",
-    "niceTrialMsg": "Crea una cuenta gratis para guardar tus victorias, tu rango y tus partidas. El progreso de invitado se pierde si borras los datos del navegador o cambias de teléfono.",
+    "niceTrialMsg": "Esa fue tu partida gratis como invitado. Crea una cuenta gratis para seguir jugando y guardar tus victorias, tu rango y tus partidas. El progreso de invitado se pierde si borras los datos del navegador o cambias de teléfono.",
     "settingUp": "PREPARANDO EL JUICIO",
     "settingUpMsg": "{{name}} está eligiendo el tipo y la duración del juicio. Seguirán juntos.",
     "upgrades": "LAS MEJORAS LLEGAN PRONTO",
@@ -1374,7 +1374,9 @@
     "signInTitle": "INICIA SESIÓN",
     "signInMsg": "Inicia sesión para empezar un juicio.",
     "cantTitle": "NO SE PUDO EMPEZAR",
-    "cantMsg": "No pudimos revisar tus créditos en este momento. Inténtalo de nuevo en un momento."
+    "cantMsg": "No pudimos revisar tus créditos en este momento. Inténtalo de nuevo en un momento.",
+    "guestLimitTitle": "CREA UNA CUENTA GRATIS",
+    "guestLimitMsg": "Usaste tu partida gratis como invitado. Crea una cuenta gratis para seguir jugando y conservar tus victorias y tu rango."
   },
   "plan": {
     "title": "TU PLAN",

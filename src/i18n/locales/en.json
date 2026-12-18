@@ -1299,9 +1299,9 @@
     "challengeAccepted": "Your opponent joined. Find the new game under My games.",
     "loadingCase": "Loading case...",
     "keepPlaying": "KEEP PLAYING",
-    "keepPlayingMsg": "You've played {{count}} games as a guest. Create a free account to keep playing and keep your wins and rank.",
+    "keepPlayingMsg": "That was your free guest game. Create a free account to keep playing and keep your wins and rank.",
     "niceTrial": "NICE TRIAL",
-    "niceTrialMsg": "Create a free account to save your wins, your rank and your games. Guest progress is lost if you clear your browser or switch phones.",
+    "niceTrialMsg": "That was your free guest game. Create a free account to keep playing and to save your wins, your rank and your games. Guest progress is lost if you clear your browser or switch phones.",
     "settingUp": "SETTING UP THE TRIAL",
     "settingUpMsg": "{{name}} is choosing the trial type and length. You'll move on together.",
     "upgrades": "UPGRADES ARE COMING SOON",
@@ -1374,7 +1374,9 @@
     "signInTitle": "SIGN IN",
     "signInMsg": "Please sign in to start a trial.",
     "cantTitle": "COULDN'T START",
-    "cantMsg": "We couldn't check your credits just now. Please try again in a moment."
+    "cantMsg": "We couldn't check your credits just now. Please try again in a moment.",
+    "guestLimitTitle": "CREATE A FREE ACCOUNT",
+    "guestLimitMsg": "You've used your free guest game. Create a free account to keep playing and keep your wins and rank."
   },
   "plan": {
     "title": "YOUR PLAN",

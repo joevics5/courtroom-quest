@@ -1,5 +1,6 @@
 import i18n, { currentLocale } from '../i18n';
 import { supabase } from './supabase';
+import { getDeviceId } from './deviceId';
 import type { TrialType } from '../types';
 
 /** Trial credits: what each length costs, what a player has left, and what their plan may start.
@@ -29,7 +30,7 @@ export interface CreditStatus {
 
 export type StartTrialError =
   | 'not_signed_in' | 'session_not_found' | 'bad_mode' | 'duration_not_allowed'
-  | 'duration_locked' | 'jury_locked' | 'case_locked' | 'no_credits' | 'already_started' | 'unavailable';
+  | 'duration_locked' | 'jury_locked' | 'case_locked' | 'no_credits' | 'already_started' | 'guest_limit' | 'unavailable';
 
 export type StartTrialResult =
   | { ok: true; charged: number; remaining: number; tier: Tier; already_charged: boolean }
@@ -165,6 +166,8 @@ export function adviceFor(result: StartTrialResult, now: Date = new Date()): Sta
       return { title: i18n.t('credits.juryTitle'), message: i18n.t('credits.juryMsg'), canUpgrade: !guest, needsAccount: guest };
     case 'case_locked':
       return { title: i18n.t('credits.caseTitle'), message: i18n.t('credits.caseMsg'), canUpgrade: !guest, needsAccount: guest };
+    case 'guest_limit':
+      return { title: i18n.t('credits.guestLimitTitle'), message: i18n.t('credits.guestLimitMsg'), canUpgrade: false, needsAccount: true };
     case 'no_credits': {
       if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest'), canUpgrade: false, needsAccount: true, outOfCredits: true };
       const back = comesBackText(failure.resets_at, now);
@@ -193,7 +196,9 @@ export async function fetchCreditStatus(): Promise<CreditStatus | null> {
 }
 
 export async function startTrialCharge(sessionId: string, minutes: number, mode: TrialType): Promise<StartTrialResult> {
-  const { data, error } = await (supabase as any).rpc('start_trial', { p_session_id: sessionId, p_minutes: minutes, p_mode: mode });
+  // The device id lets the server count a guest's free game by browser too, not only by guest account.
+  const device = await getDeviceId();
+  const { data, error } = await (supabase as any).rpc('start_trial', { p_session_id: sessionId, p_minutes: minutes, p_mode: mode, p_device: device });
   if (error) return { ok: false, error: 'unavailable' };
   return parseStartTrial(data);
 }

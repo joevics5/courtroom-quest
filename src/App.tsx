@@ -9,7 +9,7 @@ import GuestSavePrompt from './components/GuestSavePrompt';
 import UpgradePrompt from './components/UpgradePrompt';
 import ProWelcomeBanner from './components/ProWelcomeBanner';
 import { adviceFor, type StartTrialAdvice, type StartTrialResult } from './lib/credits';
-import { guestNeedsAccount, recordGuestGame, GUEST_GAME_LIMIT } from './lib/guestLimit';
+import { guestNeedsAccount, recordGuestGame, syncGuestStatus } from './lib/guestLimit';
 import { hasSeen, markSeen } from './lib/firstVisit';
 import { hasSavedAvatar } from './lib/avatars';
 import HomePage from './components/HomePage';
@@ -183,6 +183,12 @@ function AppContent() {
     })();
     return () => { cancelled = true; };
   }, [user, showHome, view]);
+
+  // A guest's free game is counted by the server (by account and by device). Ask it once per sign-in so a guest who
+  // already used theirs sees the "create an account" screen straight away instead of after a second investigation.
+  useEffect(() => {
+    if (user?.is_anonymous) void syncGuestStatus();
+  }, [user?.id, user?.is_anonymous]);
 
   // After signing out, drop back to a clean state so the next visitor
   // doesn't inherit an open popup or a leftover screen.
@@ -864,7 +870,7 @@ function AppContent() {
   const handleProceedToTrial = async () => {
     if (!currentSession) return;
 
-    if (guestNeedsAccount(user, userProfile)) {
+    if (guestNeedsAccount(user, userProfile, currentSession.id)) {
       setShowGuestWall(true);
       return;
     }
@@ -877,8 +883,6 @@ function AppContent() {
         setShowSubscriptionGate(true);
         return;
       }
-
-      if (user.is_anonymous) recordGuestGame();
 
       await db.users.updateProfile(user.id, {
         trial_count: userProfile.trial_count + 1
@@ -1002,6 +1006,8 @@ function AppContent() {
     // Credits first: the server checks this plan may play it and charges it (once per game). A refusal goes back
     // to the picker, which explains it. A game that was already charged keeps the length and court it paid for.
     const charge = await db.credits.startTrial(currentSession.id, duration, trialType);
+    if (charge.ok && user?.is_anonymous) recordGuestGame(currentSession.id);
+    if (charge.ok === false && charge.error === 'guest_limit') void syncGuestStatus();
     if (charge.ok === false) {
       if (charge.error === 'already_started' && charge.minutes && charge.mode) {
         duration = charge.minutes;
@@ -1309,7 +1315,7 @@ function AppContent() {
       {showGuestWall && (
         <GuestSavePrompt
           title={t('app.keepPlaying')}
-          message={t('app.keepPlayingMsg', { count: GUEST_GAME_LIMIT })}
+          message={t('app.keepPlayingMsg')}
           primaryLabel={t('settings.account.saveProgress')}
           closeLabel={t('ui.maybeLater')}
           onPrimary={() => { setShowGuestWall(false); setShowUpgrade(true); }}

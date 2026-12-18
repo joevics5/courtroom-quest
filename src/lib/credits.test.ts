@@ -104,6 +104,13 @@ describe('what to tell the player when a trial cannot start', () => {
     expect(out.message).toMatch(/2 credits every day/);
   });
 
+  it('tells a guest who used their one free game to create an account', () => {
+    const advice = adviceFor({ ok: false, error: 'guest_limit', tier: 'guest' }, NOW)!;
+    expect(advice.needsAccount).toBe(true);
+    expect(advice.canUpgrade).toBe(false);
+    expect(advice.message).toMatch(/free guest game/);
+  });
+
   it('tells a free player when credits come back and offers Pro', () => {
     const advice = adviceFor({ ok: false, error: 'no_credits', tier: 'free', cost: 1.5, remaining: 0.5, resets_at: '2026-11-25T15:00:00Z' }, NOW)!;
     expect(advice.message).toContain('needs 1.5');
