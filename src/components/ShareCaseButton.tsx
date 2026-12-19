@@ -2,12 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Share2, X } from 'lucide-react';
 import ShareLinkBox from './ShareLinkBox';
+import { gameButton } from './ui';
 import { buildCaseLink, caseShareText } from '../lib/caseLink';
 
 interface Props {
   caseId: string;
   title: string;
   className?: string;
+  /** 'icon' (default): a small icon, as on the case board. 'button': a full-width labelled button. */
+  variant?: 'icon' | 'button';
 }
 
 /**
@@ -15,7 +18,7 @@ interface Props {
  * other person what to do. On a phone that opens the device's own share sheet (which has Copy link);
  * where the browser has no share sheet, a small panel with the link and a Copy button opens instead.
  */
-export default function ShareCaseButton({ caseId, title, className = '' }: Props) {
+export default function ShareCaseButton({ caseId, title, className = '', variant = 'icon' }: Props) {
   const { t } = useTranslation();
   const [panelOpen, setPanelOpen] = useState(false);
   const link = buildCaseLink(caseId);
@@ -44,15 +47,25 @@ export default function ShareCaseButton({ caseId, title, className = '' }: Props
 
   return (
     <>
-      <button
-        type="button"
-        onClick={share}
-        className={`flex-none p-2 text-white/55 hover:text-[#FFD43B] hover:bg-[#FFD43B]/10 rounded-lg transition-colors ${className}`}
-        title={t('board.shareCase')}
-        aria-label={t('board.shareCase')}
-      >
-        <Share2 className="w-5 h-5" aria-hidden="true" />
-      </button>
+      {variant === 'button' ? (
+        <button
+          type="button"
+          onClick={share}
+          className={`${gameButton('ghost', 'md')} w-full flex items-center justify-center gap-2 ${className}`}
+        >
+          <Share2 className="w-5 h-5" aria-hidden="true" /> {t('casePage.share')}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={share}
+          className={`flex-none p-2 text-white/55 hover:text-[#FFD43B] hover:bg-[#FFD43B]/10 rounded-lg transition-colors ${className}`}
+          title={t('board.shareCase')}
+          aria-label={t('board.shareCase')}
+        >
+          <Share2 className="w-5 h-5" aria-hidden="true" />
+        </button>
+      )}
 
       {panelOpen && (
         <div

@@ -1,14 +1,39 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { FileText, Play, User } from 'lucide-react';
+import { ChevronDown, FileText, Play, User } from 'lucide-react';
 import ScreenShell from './ScreenShell';
-import ShareLinkBox from './ShareLinkBox';
+import ShareCaseButton from './ShareCaseButton';
 import { PANEL, PANEL_SOFT, gameButton } from './ui';
 import { parseFileUrls, isImageUrl } from '../lib/caseImages';
-import { buildCaseLink, caseShareText, fetchPublicCase, isCaseId, parseSide, rememberPendingCase, type CaseSide, type PublicCase } from '../lib/caseLink';
+import { fetchPublicCase, isCaseId, parseSide, rememberPendingCase, type CaseSide, type PublicCase } from '../lib/caseLink';
 
 const HEADING = 'text-[11px] font-black tracking-widest text-[#FFD43B] mb-1.5';
+/** A section that stays closed until it is tapped (several can be open at once). */
+function Accordion({ id, header, children }: { id: string; header: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <article className={`${PANEL_SOFT} overflow-hidden`}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        aria-controls={`panel-${id}`}
+        id={`head-${id}`}
+        className="w-full flex items-center gap-3 p-4 text-left"
+      >
+        <div className="flex-1 min-w-0">{header}</div>
+        <ChevronDown className={`w-5 h-5 flex-none text-[#FFD43B] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id={`panel-${id}`} role="region" aria-labelledby={`head-${id}`} className="px-4 pb-4 -mt-1">
+          {children}
+        </div>
+      )}
+    </article>
+  );
+}
+
 const formatType = (type: string) => type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 /**
@@ -70,14 +95,6 @@ export default function CasePage() {
   const c = data.case;
   const relief = c.requested_relief;
   const reliefLines = [relief?.primary, relief?.financial, relief?.penalty, ...(relief?.additional ?? [])].filter(Boolean) as string[];
-  const facts = [
-    c.difficulty && t(`casePage.difficulty.${c.difficulty}`, { defaultValue: c.difficulty }),
-    c.case_type && formatType(c.case_type),
-    c.estimated_minutes ? t('casePage.minutes', { count: c.estimated_minutes }) : null,
-    [c.location, c.time_period].filter(Boolean).join(', ') || null,
-    c.jurisdiction
-  ].filter(Boolean) as string[];
-
   return (
     <ScreenShell title={c.title} subtitle={c.subtitle ?? undefined} onBack={goHome} wrapTitle maxWidth="max-w-2xl">
       <div className="space-y-4 pb-6" data-testid="case-page">
@@ -85,11 +102,6 @@ export default function CasePage() {
 
         <div className={PANEL}>
           {c.versus && <p className="text-xs font-bold text-white/55 mb-1">{c.versus}</p>}
-          {facts.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {facts.map(f => <span key={f} className="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-bold text-white/80">{f}</span>)}
-            </div>
-          )}
           {c.description && <p className="text-white/90 leading-relaxed whitespace-pre-wrap">{c.description}</p>}
           {reliefLines.length > 0 && (
             <div className="mt-4">
@@ -115,30 +127,35 @@ export default function CasePage() {
             <h2 className={HEADING}>{t('casefile.witnesses')} ({data.witnesses.length})</h2>
             <div className="space-y-3">
               {data.witnesses.map(w => (
-                <article key={w.id} className={`${PANEL_SOFT} p-4`}>
-                  <div className="flex items-start gap-3">
-                    {w.photo_url
-                      ? <img src={w.photo_url} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover border border-white/15 flex-none" />
-                      : <div className="w-14 h-14 rounded-xl bg-white/10 flex items-center justify-center flex-none"><User className="w-6 h-6 text-[#FFD43B]" aria-hidden="true" /></div>}
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-white">{w.name}</h3>
-                      <p className="text-xs text-white/60">{[w.role, w.occupation, w.age ? t('casePage.age', { count: w.age }) : null].filter(Boolean).join(' · ')}</p>
-                      {w.relationship && <p className="text-xs text-white/50 mt-0.5">{w.relationship}</p>}
+                <Accordion
+                  key={w.id}
+                  id={`w-${w.id}`}
+                  header={
+                    <div className="flex items-center gap-3">
+                      {w.photo_url
+                        ? <img src={w.photo_url} alt="" loading="lazy" className="w-12 h-12 rounded-xl object-cover border border-white/15 flex-none" />
+                        : <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center flex-none"><User className="w-5 h-5 text-[#FFD43B]" aria-hidden="true" /></div>}
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-white">{w.name}</h3>
+                        <p className="text-xs text-white/60">{[w.role, w.occupation, w.age ? t('casePage.age', { count: w.age }) : null].filter(Boolean).join(' · ')}</p>
+                      </div>
                     </div>
-                  </div>
+                  }
+                >
+                  {w.relationship && <p className="text-xs text-white/55 mb-2">{w.relationship}</p>}
                   {w.background && (
-                    <div className="mt-3">
+                    <div className="mb-3">
                       <h4 className={HEADING}>{t('casefile.background')}</h4>
                       <p className="text-sm text-white/80 leading-relaxed">{w.background}</p>
                     </div>
                   )}
                   {w.base_testimony && (
-                    <div className="mt-3">
+                    <div>
                       <h4 className={HEADING}>{t('casePage.statement')}</h4>
                       <p className="text-sm text-white/90 leading-relaxed whitespace-pre-wrap">{w.base_testimony}</p>
                     </div>
                   )}
-                </article>
+                </Accordion>
               ))}
             </div>
           </section>
@@ -153,13 +170,20 @@ export default function CasePage() {
                 const images = urls.filter(isImageUrl);
                 const files = urls.filter(u => !isImageUrl(u));
                 return (
-                  <article key={e.id} className={`${PANEL_SOFT} p-4`}>
-                    <h3 className="flex items-center gap-1.5 font-bold text-white">
-                      <FileText className="w-4 h-4 text-[#FFD43B] flex-none" aria-hidden="true" />
-                      {e.exhibit_label ? `${e.exhibit_label}: ` : ''}{e.title}
-                    </h3>
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-white/50">{formatType(e.evidence_type)}</p>
-                    {e.description && <p className="text-sm text-white/80 leading-relaxed mt-2">{e.description}</p>}
+                  <Accordion
+                    key={e.id}
+                    id={`e-${e.id}`}
+                    header={
+                      <div>
+                        <h3 className="flex items-center gap-1.5 font-bold text-white">
+                          <FileText className="w-4 h-4 text-[#FFD43B] flex-none" aria-hidden="true" />
+                          <span>{e.exhibit_label ? `${e.exhibit_label}: ` : ''}{e.title}</span>
+                        </h3>
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-white/50">{formatType(e.evidence_type)}</p>
+                      </div>
+                    }
+                  >
+                    {e.description && <p className="text-sm text-white/80 leading-relaxed">{e.description}</p>}
                     {e.content && (
                       <div className="mt-3 rounded-xl bg-white/5 border border-white/10 p-3">
                         <h4 className={HEADING}>{t('casefile.evidenceContent')}</h4>
@@ -176,7 +200,7 @@ export default function CasePage() {
                         <FileText className="w-4 h-4" aria-hidden="true" /> {files.length > 1 ? t('casefile.viewFileN', { n: i + 1 }) : t('casefile.viewFile')}
                       </a>
                     ))}
-                  </article>
+                  </Accordion>
                 );
               })}
             </div>
@@ -194,10 +218,7 @@ export default function CasePage() {
           )}
         </div>
 
-        <div className={PANEL_SOFT + ' p-4'}>
-          <h2 className={HEADING}>{t('casePage.share')}</h2>
-          <ShareLinkBox link={buildCaseLink(c.id)} shareText={caseShareText(c.title)} />
-        </div>
+        <ShareCaseButton caseId={c.id} title={c.title} variant="button" />
       </div>
     </ScreenShell>
   );

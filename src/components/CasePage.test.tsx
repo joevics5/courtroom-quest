@@ -38,15 +38,51 @@ function open(path = `/case/${ID}`) {
 describe('CasePage', () => {
   beforeEach(() => { window.localStorage.clear(); mocks.fetchPublicCase.mockReset(); });
 
-  it('shows the description, witnesses with statements, and evidence without any sign-in', async () => {
+  it('shows the description and lists witnesses and evidence, with their details closed until tapped', async () => {
     mocks.fetchPublicCase.mockResolvedValue(data);
     open();
     expect(await screen.findByText('Money went missing.')).toBeInTheDocument();
-    expect(screen.getByText('Dana Reyes')).toBeInTheDocument();
+    const witness = screen.getByRole('button', { name: /Dana Reyes/ });
+    const exhibit = screen.getByRole('button', { name: /Cash box ledger/ });
+    expect(witness).toHaveAttribute('aria-expanded', 'false');
+    expect(exhibit).toHaveAttribute('aria-expanded', 'false');
+    // Closed: neither the statement nor the evidence text is on the page yet.
+    expect(screen.queryByText('I counted $400 on Friday.')).toBeNull();
+    expect(screen.queryByText('Fri: $400')).toBeNull();
+
+    fireEvent.click(witness);
+    expect(witness).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('I counted $400 on Friday.')).toBeInTheDocument();
-    expect(screen.getByText(/Cash box ledger/)).toBeInTheDocument();
+    expect(screen.getByText('Ran the books.')).toBeInTheDocument();
+    expect(screen.queryByText('Fri: $400')).toBeNull();
+
+    fireEvent.click(exhibit);
     expect(screen.getByText('Fri: $400')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /PLAY THIS CASE/i }).length).toBeGreaterThan(0);
+    expect(screen.getByText('A paper ledger.')).toBeInTheDocument();
+    // Opening one does not close the other, and tapping again closes it.
+    expect(screen.getByText('I counted $400 on Friday.')).toBeInTheDocument();
+    fireEvent.click(witness);
+    expect(screen.queryByText('I counted $400 on Friday.')).toBeNull();
+  });
+
+  it('does not show the difficulty / type / time / place chips', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    open();
+    await screen.findByText('Money went missing.');
+    for (const chip of ['Easy', 'Fraud', '10 min', 'Ohio']) expect(screen.queryByText(chip)).toBeNull();
+    expect(screen.getByText('State v. Pat')).toBeInTheDocument();
+  });
+
+  it('has a Share button that shares the case link', async () => {
+    mocks.fetchPublicCase.mockResolvedValue(data);
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true, writable: true });
+    open();
+    await screen.findByText('Money went missing.');
+    fireEvent.click(screen.getByRole('button', { name: /share this case/i }));
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(share.mock.calls[0][0].url).toBe(`https://www.courtroomgambit.app/case/${ID}`);
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true, writable: true });
   });
 
   it('remembers the case and hands over to the app when Play is pressed', async () => {
