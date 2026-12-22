@@ -1,3 +1,4 @@
+import { PAID_CREDITS } from '../lib/plans';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { db } from '../lib/database';
@@ -46,7 +47,7 @@ export default function ProWelcomeBanner() {
   if (stage === 'idle') return null;
   const text =
     stage === 'checking' ? t('plan.bannerChecking')
-    : stage === 'pro' ? t('plan.bannerPro')
+    : stage === 'pro' ? t('plan.bannerPaid', { credits: PAID_CREDITS })
     : t('plan.bannerSlow');
   return (
     <div role="status" className="fixed top-3 left-1/2 z-[110] max-w-[92vw] -translate-x-1/2 rounded-full border border-[#FFD43B]/60 bg-black/90 px-4 py-2 text-center text-sm font-bold text-white shadow-lg">

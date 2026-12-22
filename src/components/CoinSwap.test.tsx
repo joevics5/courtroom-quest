@@ -9,7 +9,7 @@ vi.mock('../lib/database', () => ({
 }));
 
 const status = (over: Partial<CreditStatus> = {}): CreditStatus => ({
-  enforced: true, tier: 'free', allowance: 2, allowance_used: 2, allowance_left: 0, bonus: 0, remaining: 0, resets_at: null,
+  enforced: true, tier: 'free', plan: null, live_voice: false, live_voice_available: false, allowance: 2, allowance_used: 2, allowance_left: 0, bonus: 0, remaining: 0, resets_at: null,
   allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: {}, coins: 200, swap_cost: 150, swaps_left: 2, ...over
 });
 

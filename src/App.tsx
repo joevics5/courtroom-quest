@@ -1578,6 +1578,7 @@ function AppContent() {
           onReturnHome={handleReturnHome}
           onBack={handleReturnHome}
           onReopenCase={handleReopenCase}
+          onCreateAccount={() => openAuth(true)}
         />
       )}
 

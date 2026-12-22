@@ -5,8 +5,8 @@ import {
 } from './credits';
 
 const status = (over: Partial<CreditStatus> = {}): CreditStatus => ({
-  enforced: true, tier: 'free', allowance: 2, allowance_used: 0.5, allowance_left: 1.5, bonus: 0, remaining: 1.5, resets_at: null,
-  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 1.5, '20': 3, '30': 5 }, coins: 0, swap_cost: 150, swaps_left: 2, ...over
+  enforced: true, tier: 'free', plan: null, live_voice: false, live_voice_available: false, allowance: 10, allowance_used: 8.5, allowance_left: 1.5, bonus: 0, remaining: 1.5, resets_at: null,
+  allowed_minutes: [5, 10], jury_allowed: false, all_cases_allowed: false, costs: { '5': 1, '10': 2, '20': 4, '30': 6 }, coins: 0, swap_cost: 150, swaps_left: 2, ...over
 });
 const NOW = new Date('2026-11-25T12:00:00Z');
 
@@ -39,14 +39,14 @@ describe('costs and labels', () => {
   });
 
   it('labels what each length costs', () => {
-    expect([5, 10, 20, 30].map(creditCostLabel)).toEqual(['1 credit', '1.5 credits', '3 credits', '5 credits']);
+    expect([5, 10, 20, 30].map(creditCostLabel)).toEqual(['1 credit', '2 credits', '4 credits', '6 credits']);
     expect(creditCostLabel(15)).toBe('');
   });
 
   it('says what is left for each plan', () => {
-    expect(creditsLeftLabel(status())).toBe('1.5 credits left today');
-    expect(creditsLeftLabel(status({ remaining: 1 }))).toBe('1 credit left today');
-    expect(creditsLeftLabel(status({ tier: 'guest', allowance: 3, remaining: 2 }))).toBe('2 of 3 credits left');
+    expect(creditsLeftLabel(status())).toBe('1.5 credits left this month');
+    expect(creditsLeftLabel(status({ remaining: 1 }))).toBe('1 credit left this month');
+    expect(creditsLeftLabel(status({ tier: 'guest', allowance: 1, remaining: 1 }))).toBe('1 of 1 credit left');
     expect(creditsLeftLabel(status({ tier: 'pro', remaining: 74 }))).toBe('74 credits left this month');
     expect(creditsLeftLabel(null)).toBe('');
   });
@@ -86,12 +86,13 @@ describe('what a plan may start', () => {
 });
 
 describe('what to tell the player when a trial cannot start', () => {
-  it('offers Pro for a locked length, court or case', () => {
+  it('offers the paid plans for a locked length, court or case', () => {
     for (const error of ['duration_locked', 'jury_locked', 'case_locked'] as const) {
       const advice = adviceFor({ ok: false, error, upgrade_required: true, tier: 'free' }, NOW)!;
       expect(advice.canUpgrade).toBe(true);
       expect(advice.needsAccount).toBe(false);
-      expect(advice.message).toMatch(/Pro/);
+      expect(advice.message).toMatch(/paid plan/);
+      expect(advice.message).toMatch(/60 credits/);
     }
   });
 
@@ -101,7 +102,14 @@ describe('what to tell the player when a trial cannot start', () => {
     expect(advice.canUpgrade).toBe(false);
     const out = adviceFor({ ok: false, error: 'no_credits', tier: 'guest', cost: 1, remaining: 0 }, NOW)!;
     expect(out.needsAccount).toBe(true);
-    expect(out.message).toMatch(/2 credits every day/);
+    expect(out.message).toMatch(/10 credits every month/);
+  });
+
+  it('tells a guest that the 5 minute trial is the one they can play', () => {
+    const advice = adviceFor({ ok: false, error: 'duration_locked', upgrade_required: true, tier: 'guest' }, NOW)!;
+    expect(advice.needsAccount).toBe(true);
+    expect(advice.message).toMatch(/5 minute trial/);
+    expect(advice.message).toMatch(/10 credits a month/);
   });
 
   it('tells a guest who used their one free game to create an account', () => {
@@ -112,15 +120,16 @@ describe('what to tell the player when a trial cannot start', () => {
   });
 
   it('tells a free player when credits come back and offers Pro', () => {
-    const advice = adviceFor({ ok: false, error: 'no_credits', tier: 'free', cost: 1.5, remaining: 0.5, resets_at: '2026-11-25T15:00:00Z' }, NOW)!;
-    expect(advice.message).toContain('needs 1.5');
+    const advice = adviceFor({ ok: false, error: 'no_credits', tier: 'free', cost: 2, remaining: 0.5, resets_at: '2026-11-25T15:00:00Z' }, NOW)!;
+    expect(advice.message).toContain('needs 2');
     expect(advice.message).toContain('you have 0.5');
     expect(advice.message).toContain('in 3 hours');
     expect(advice.canUpgrade).toBe(true);
+    expect(advice.message).toMatch(/plan for 60 credits a month/);
   });
 
-  it('does not offer Pro to someone who already has it', () => {
-    const advice = adviceFor({ ok: false, error: 'no_credits', tier: 'pro', cost: 5, remaining: 2, resets_at: '2026-12-20T00:00:00Z' }, NOW)!;
+  it('does not offer a plan to someone who already has one', () => {
+    const advice = adviceFor({ ok: false, error: 'no_credits', tier: 'pro', cost: 6, remaining: 2, resets_at: '2026-12-20T00:00:00Z' }, NOW)!;
     expect(advice.canUpgrade).toBe(false);
     expect(advice.message).toMatch(/renew/);
   });
@@ -129,6 +138,21 @@ describe('what to tell the player when a trial cannot start', () => {
     expect(adviceFor({ ok: true, charged: 1, remaining: 1, tier: 'free', already_charged: false })).toBeNull();
     expect(adviceFor({ ok: false, error: 'already_started', minutes: 5, mode: 'judge' })).toBeNull();
     expect(adviceFor({ ok: false, error: 'unavailable' })!.title).toBe("COULDN'T START");
+  });
+});
+
+describe('plans', () => {
+  it('reads which paid plan the player is on, and whether Live Voice is on', () => {
+    const basic = parseCreditStatus({ tier: 'pro', plan: 'basic', live_voice: false, live_voice_available: false });
+    expect(basic).toMatchObject({ plan: 'basic', live_voice: false, live_voice_available: false });
+    const pro = parseCreditStatus({ tier: 'pro', plan: 'pro', live_voice: true, live_voice_available: true });
+    expect(pro).toMatchObject({ plan: 'pro', live_voice: true });
+    expect(parseCreditStatus({ tier: 'free', plan: 'enterprise' })?.plan).toBeNull();
+    expect(parseCreditStatus({ tier: 'free' })).toMatchObject({ plan: null, live_voice: false, live_voice_available: false });
+  });
+
+  it('charges one credit for every 5 minutes', () => {
+    expect([5, 10, 20, 30].map(m => creditCostLabel(m))).toEqual(['1 credit', '2 credits', '4 credits', '6 credits']);
   });
 });
 
