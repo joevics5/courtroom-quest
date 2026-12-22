@@ -1403,7 +1403,6 @@
     "notReady": "Payments are not open yet. Please check back soon.",
     "errOpen": "We couldn't open the payment page. Please try again.",
     "openingPayment": "OPENING PAYMENT…",
-    "basic": "BASIC",
     "perMonth": "{{price}} / month",
     "paidNote": "Your {{credits}} monthly credits renew {{back}}.",
     "speakName": "Speak Your Case",
@@ -1421,9 +1420,10 @@
     "perkCustom": "Build your own cases",
     "perkLive": "Live Voice: witnesses answer you out loud, in real time",
     "comingSoon": "COMING SOON",
-    "get_basic": "GET BASIC",
     "get_pro": "GET PRO",
-    "guestNoteShort": "Guest"
+    "guestNoteShort": "Guest",
+    "elite": "ELITE",
+    "get_elite": "GET ELITE"
   },
   "swap": {
     "button": "SWAP {{cost}} COINS FOR 1 CREDIT",

@@ -24,66 +24,66 @@ describe('UpgradePrompt', () => {
     getStatus.mockReset().mockResolvedValue(status());
   });
 
-  it('shows Basic and Pro with their prices and what each includes', () => {
+  it('shows Pro and Elite with their prices and what each includes', () => {
     setup();
     const plans = screen.getByLabelText('Plans');
-    expect(within(plans).getByText('BASIC')).toBeInTheDocument();
-    expect(within(plans).getByText('$5.99 / month')).toBeInTheDocument();
     expect(within(plans).getByText('PRO')).toBeInTheDocument();
+    expect(within(plans).getByText('$5.99 / month')).toBeInTheDocument();
+    expect(within(plans).getByText('ELITE')).toBeInTheDocument();
     expect(within(plans).getByText('$10.99 / month')).toBeInTheDocument();
     expect(within(plans).getAllByText('60 credits every month')).toHaveLength(2);
     expect(within(plans).getAllByText(/Speak Your Case/)).toHaveLength(2);
-    // Live Voice is only part of Pro.
+    // Live Voice is only part of Elite.
     expect(within(plans).getAllByText(/Live Voice/)).toHaveLength(1);
   });
 
-  it('opens the payment page for Basic', async () => {
+  it('opens the payment page for Pro', async () => {
     startCheckout.mockResolvedValue({ url: 'https://checkout.paystack.com/abc' });
     const props = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'GET BASIC' }));
+    fireEvent.click(screen.getByRole('button', { name: 'GET PRO' }));
     await waitFor(() => expect(props.openCheckout).toHaveBeenCalledWith('https://checkout.paystack.com/abc'));
-    expect(startCheckout).toHaveBeenCalledWith('basic');
+    expect(startCheckout).toHaveBeenCalledWith('pro');
   });
 
-  it('keeps Pro as "coming soon" until Live Voice has launched, then sells it', async () => {
+  it('keeps Elite as "coming soon" until Live Voice has launched, then sells it', async () => {
     startCheckout.mockResolvedValue({ url: 'https://checkout.paystack.com/pro' });
     const props = setup();
     const soon = await screen.findByRole('button', { name: 'COMING SOON' });
     expect(soon).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'GET PRO' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'GET ELITE' })).toBeNull();
   });
 
-  it('sells Pro once Live Voice is available', async () => {
+  it('sells Elite once Live Voice is available', async () => {
     getStatus.mockResolvedValue(status({ live_voice_available: true }));
     startCheckout.mockResolvedValue({ url: 'https://checkout.paystack.com/pro' });
     const props = setup();
-    const button = await screen.findByRole('button', { name: 'GET PRO' });
+    const button = await screen.findByRole('button', { name: 'GET ELITE' });
     fireEvent.click(button);
     await waitFor(() => expect(props.openCheckout).toHaveBeenCalledWith('https://checkout.paystack.com/pro'));
-    expect(startCheckout).toHaveBeenCalledWith('pro');
+    expect(startCheckout).toHaveBeenCalledWith('elite');
   });
 
   it('sends a guest to make an account, even if the server says an account is needed', async () => {
     startCheckout.mockResolvedValue({ error: 'account_required' });
     const props = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'GET BASIC' }));
+    fireEvent.click(screen.getByRole('button', { name: 'GET PRO' }));
     await waitFor(() => expect(props.onCreateAccount).toHaveBeenCalled());
   });
 
   it('says so when payments are not open yet or something went wrong, and lets the player try again', async () => {
     startCheckout.mockResolvedValueOnce({ error: 'not_ready' });
     setup();
-    fireEvent.click(screen.getByRole('button', { name: 'GET BASIC' }));
+    fireEvent.click(screen.getByRole('button', { name: 'GET PRO' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Payments are not open yet');
     startCheckout.mockResolvedValueOnce({ error: 'failed' });
-    fireEvent.click(screen.getByRole('button', { name: 'GET BASIC' }));
+    fireEvent.click(screen.getByRole('button', { name: 'GET PRO' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("couldn't open the payment page"));
   });
 
   it('shows only the account button for a guest and no plans', () => {
     setup({ canUpgrade: false, needsAccount: true });
     expect(screen.getByRole('button', { name: 'CREATE A FREE ACCOUNT' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'GET BASIC' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'GET PRO' })).toBeNull();
     expect(screen.queryByLabelText('Plans')).toBeNull();
   });
 

@@ -10,7 +10,7 @@ import type { TrialType } from '../types';
 /** 'pro' here means "paid": a player on either paid plan has everything a free player is locked out of.
  *  Which paid plan they are on is `plan`. */
 export type Tier = 'guest' | 'free' | 'pro';
-export type PlanName = 'basic' | 'pro';
+export type PlanName = 'pro' | 'elite';
 
 export interface CreditStatus {
   /** False while the credit rules are switched off: nothing is charged, locked or shown. */
@@ -70,7 +70,7 @@ export function parseCreditStatus(raw: unknown): CreditStatus | null {
   return {
     enforced: r.enforced !== false,
     tier: r.tier,
-    plan: r.plan === 'basic' || r.plan === 'pro' ? r.plan : null,
+    plan: r.plan === 'pro' || r.plan === 'elite' ? r.plan : null,
     live_voice: r.live_voice === true,
     live_voice_available: r.live_voice_available === true,
     allowance: num(r.allowance),

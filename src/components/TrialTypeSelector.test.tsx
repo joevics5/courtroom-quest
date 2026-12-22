@@ -144,7 +144,7 @@ describe('TrialTypeSelector', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
       fireEvent.click(screen.getByText('JURY TRIAL'));
       expect(screen.getByRole('dialog', { name: 'JURY TRIALS' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'GET BASIC' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'GET PRO' })).toBeInTheDocument();
       expect(onSelect).not.toHaveBeenCalled();
     });
 
@@ -154,7 +154,7 @@ describe('TrialTypeSelector', () => {
       render(<TrialTypeSelector onSelect={vi.fn()} onCancel={vi.fn()} onCreateAccount={onCreateAccount} />);
       await screen.findByTestId('credits-left');
       fireEvent.click(screen.getByTestId('length-20'));
-      expect(screen.queryByRole('button', { name: 'GET BASIC' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'GET PRO' })).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'CREATE A FREE ACCOUNT' }));
       expect(onCreateAccount).toHaveBeenCalled();
       expect(screen.queryByRole('dialog')).toBeNull();

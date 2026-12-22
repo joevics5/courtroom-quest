@@ -1,5 +1,5 @@
 /*
-  # Plans (Basic / Pro) and proportional credits
+  # Plans (Pro / Elite) and proportional credits
 
   One credit is 5 minutes of courtroom time, so a trial costs minutes / 5 credits:
   5 min = 1, 10 min = 2, 20 min = 4, 30 min = 6.
@@ -9,12 +9,13 @@
     free    10 credits a month (calendar month, UTC)
     paid    the free 10 + 50 = 60 credits per billing period, on either paid plan
 
-  Plans: 'basic' ($5.99) and 'pro' ($10.99). Both are "paid" for every lock (longer trials, jury, hard and famous
-  cases, custom cases), which stays tier 'pro' internally. They differ in what the plan adds: Basic is
-  "Speak Your Case" (voice input, free for everyone) and Pro adds Live Voice, which is switched on by the
+  Plans: 'pro' ($5.99) and 'elite' ($10.99). Both are "paid" for every lock (longer trials, jury, hard and famous
+  cases, custom cases), which stays tier 'pro' internally (the tier means "paid"; the plan says which one).
+  They differ in what the plan adds: Pro is everything unlocked (voice input, "Speak Your Case", is free for
+  everyone) and Elite adds Live Voice, which is switched on by the
   app_flags row 'live_voice' (off until the feature ships; status.live_voice_available).
 
-  Also: subscriptions.plan accepts 'basic' | 'pro', and apply_paystack_event takes the Basic plan code as well.
+  Also: subscriptions.plan accepts 'pro' | 'elite', and apply_paystack_event takes the Elite plan code as well.
 */
 
 CREATE OR REPLACE FUNCTION public.credits_guest() RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT 1 $$;
@@ -32,7 +33,7 @@ $function$;
 INSERT INTO public.app_flags (key, enabled) VALUES ('live_voice', false) ON CONFLICT (key) DO NOTHING;
 
 ALTER TABLE public.subscriptions DROP CONSTRAINT IF EXISTS subscriptions_plan_check;
-ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_plan_check CHECK (plan IN ('basic', 'pro'));
+ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_plan_check CHECK (plan IN ('pro', 'elite'));
 
 CREATE OR REPLACE FUNCTION public._credit_state(p_user uuid)
 RETURNS jsonb
@@ -89,7 +90,7 @@ BEGIN
   RETURN jsonb_build_object(
     'tier', tier,
     'plan', plan_name,
-    'live_voice', COALESCE(plan_name = 'pro', false) AND public._flag_on('live_voice'),
+    'live_voice', COALESCE(plan_name = 'elite', false) AND public._flag_on('live_voice'),
     'allowance', allowance,
     'allowance_used', used,
     'allowance_left', left_allowance,
@@ -227,7 +228,7 @@ $function$;
 
 -- apply_paystack_event now knows two plans. The old two-argument version is replaced (same name, one more argument).
 DROP FUNCTION IF EXISTS public.apply_paystack_event(jsonb, text);
-CREATE OR REPLACE FUNCTION public.apply_paystack_event(p_event jsonb, p_pro_plan_code text, p_basic_plan_code text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.apply_paystack_event(p_event jsonb, p_pro_plan_code text, p_elite_plan_code text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -252,14 +253,14 @@ DECLARE
   paid_amount integer;
   paid_currency text;
 BEGIN
-  IF COALESCE(p_pro_plan_code, '') = '' AND COALESCE(p_basic_plan_code, '') = '' THEN
+  IF COALESCE(p_pro_plan_code, '') = '' AND COALESCE(p_elite_plan_code, '') = '' THEN
     RAISE EXCEPTION 'No plan code is configured';
   END IF;
 
   -- Which of our plans (if any) this payment is for.
   v_plan := CASE
     WHEN plan_code IS NOT NULL AND plan_code = p_pro_plan_code THEN 'pro'
-    WHEN plan_code IS NOT NULL AND plan_code = p_basic_plan_code THEN 'basic'
+    WHEN plan_code IS NOT NULL AND plan_code = p_elite_plan_code THEN 'elite'
   END;
 
   IF ev = 'charge.success' THEN

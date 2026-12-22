@@ -44,7 +44,7 @@ export default function PlanCard({ onCreateAccount, openUrl }: Props) {
 
   const tier = status.tier;
   const paid = tier === 'pro'; // either paid plan
-  const label = status.plan ?? tier; // guest | free | basic | pro
+  const label = status.plan ?? tier; // guest | free | pro | elite
   const back = comesBackText(status.resets_at);
 
   return (

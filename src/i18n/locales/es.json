@@ -1403,7 +1403,6 @@
     "notReady": "Los pagos aún no están abiertos. Vuelve a intentarlo pronto.",
     "errOpen": "No pudimos abrir la página de pago. Inténtalo de nuevo.",
     "openingPayment": "ABRIENDO EL PAGO…",
-    "basic": "BÁSICO",
     "perMonth": "{{price}} / mes",
     "paidNote": "Tus {{credits}} créditos mensuales se renuevan {{back}}.",
     "speakName": "Habla tu caso",
@@ -1421,9 +1420,10 @@
     "perkCustom": "Crea tus propios casos",
     "perkLive": "Voz en vivo: los testigos te responden en voz alta, en tiempo real",
     "comingSoon": "PRÓXIMAMENTE",
-    "get_basic": "ELEGIR BÁSICO",
     "get_pro": "ELEGIR PRO",
-    "guestNoteShort": "Invitado"
+    "guestNoteShort": "Invitado",
+    "elite": "ELITE",
+    "get_elite": "ELEGIR ELITE"
   },
   "swap": {
     "button": "CAMBIA {{cost}} MONEDAS POR 1 CRÉDITO",

@@ -24,7 +24,7 @@ interface Props {
 }
 
 
-/** Shown when a plan limit stops a trial: out of credits, or a paid length, court or case. Offers Basic and Pro. */
+/** Shown when a plan limit stops a trial: out of credits, or a paid length, court or case. Offers Pro and Elite. */
 export default function UpgradePrompt({ title, message, canUpgrade, needsAccount, outOfCredits, onCreateAccount, onClose, openCheckout }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<PlanName | null>(null);
@@ -61,7 +61,7 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
   };
 
   // Pro is sold once Live Voice has launched. Until then it is shown as coming soon.
-  const available = (plan: PlanName) => plan === 'basic' || status?.live_voice_available === true;
+  const available = (plan: PlanName) => plan === 'pro' || status?.live_voice_available === true;
   const perks = (plan: PlanName) => [
     t('plan.perkCredits', { credits: PAID_CREDITS }),
     t('plan.perkSpeak'),
@@ -69,7 +69,7 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
     t('plan.perkJury'),
     t('plan.perkCases'),
     t('plan.perkCustom'),
-    ...(plan === 'pro' ? [t('plan.perkLive')] : [])
+    ...(plan === 'elite' ? [t('plan.perkLive')] : [])
   ];
 
   return createPortal(
@@ -84,7 +84,7 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
         {canUpgrade && (
           <div className="mb-4 space-y-3 text-left" aria-label={t('plan.includes')}>
             {PLAN_ORDER.map(plan => (
-              <section key={plan} className={`rounded-2xl border p-4 ${plan === 'pro' ? 'border-[#FFD43B]/60 bg-[#FFD43B]/5' : 'border-white/15 bg-white/5'}`}>
+              <section key={plan} className={`rounded-2xl border p-4 ${plan === 'elite' ? 'border-[#FFD43B]/60 bg-[#FFD43B]/5' : 'border-white/15 bg-white/5'}`}>
                 <div className="flex items-baseline justify-between gap-2 mb-2">
                   <h3 className="font-game text-2xl text-white leading-none">{t(`plan.${plan}`)}</h3>
                   <p className="text-sm font-bold text-[#FFD43B]">{t('plan.perMonth', { price: PLAN_PRICES[plan] })}</p>
@@ -101,7 +101,7 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
                   type="button"
                   onClick={() => choose(plan)}
                   disabled={!!busy || !available(plan)}
-                  className={`${gameButton(plan === 'pro' ? 'gold' : 'outline', 'sm')} w-full disabled:opacity-60`}
+                  className={`${gameButton(plan === 'elite' ? 'gold' : 'outline', 'sm')} w-full disabled:opacity-60`}
                 >
                   {!available(plan) ? t('plan.comingSoon') : busy === plan ? t('plan.openingPayment') : t(`plan.get_${plan}`)}
                 </button>

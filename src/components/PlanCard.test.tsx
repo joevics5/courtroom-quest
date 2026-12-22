@@ -52,26 +52,26 @@ describe('PlanCard', () => {
   });
 
   it('paid: shows the plan name and the monthly credits, and opens the subscription page', async () => {
-    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'basic', allowance: 60, remaining: 74, resets_at: new Date(Date.now() + 20 * 86400_000).toISOString(), allowed_minutes: [5, 10, 20, 30], jury_allowed: true });
+    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'pro', allowance: 60, remaining: 74, resets_at: new Date(Date.now() + 20 * 86400_000).toISOString(), allowed_minutes: [5, 10, 20, 30], jury_allowed: true });
     openManageSubscription.mockResolvedValue('https://paystack.com/manage/abc');
     const openUrl = vi.fn();
     render(<PlanCard openUrl={openUrl} />);
-    expect(await screen.findByText('BASIC')).toBeInTheDocument();
+    expect(await screen.findByText('PRO')).toBeInTheDocument();
     expect(screen.getByText('74 credits left this month')).toBeInTheDocument();
     expect(screen.getByText(/Your 60 monthly credits renew/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'MANAGE SUBSCRIPTION' }));
     await waitFor(() => expect(openUrl).toHaveBeenCalledWith('https://paystack.com/manage/abc'));
   });
 
-  it('pro: shows Live Voice once it is on for the player', async () => {
-    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'pro', live_voice: true, live_voice_available: true, allowance: 60, remaining: 40, resets_at: new Date(Date.now() + 5 * 86400_000).toISOString() });
+  it('elite: shows Live Voice once it is on for the player', async () => {
+    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'elite', live_voice: true, live_voice_available: true, allowance: 60, remaining: 40, resets_at: new Date(Date.now() + 5 * 86400_000).toISOString() });
     render(<PlanCard openUrl={vi.fn()} />);
-    expect(await screen.findByText('PRO')).toBeInTheDocument();
+    expect(await screen.findByText('ELITE')).toBeInTheDocument();
     expect(screen.getByText(/Live Voice/)).toBeInTheDocument();
   });
 
   it('paid: says so when the subscription page cannot be opened', async () => {
-    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'pro', allowance: 60, remaining: 40 });
+    getStatus.mockResolvedValue({ ...base, tier: 'pro', plan: 'elite', allowance: 60, remaining: 40 });
     openManageSubscription.mockResolvedValue(null);
     render(<PlanCard openUrl={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'MANAGE SUBSCRIPTION' }));

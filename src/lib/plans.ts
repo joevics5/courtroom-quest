@@ -4,12 +4,12 @@ import type { PlanName } from './credits';
 
 export const GUEST_CREDITS = 1;
 export const FREE_CREDITS = 10;
-/** Basic and Pro both include the free credits plus 50 more. */
+/** Pro and Elite both include the free credits plus 50 more. */
 export const PLAN_BONUS_CREDITS = 50;
 export const PAID_CREDITS = FREE_CREDITS + PLAN_BONUS_CREDITS;
 
 /** One credit is five minutes of courtroom time. */
 export const MINUTES_PER_CREDIT = 5;
 
-export const PLAN_PRICES: Record<PlanName, string> = { basic: '$5.99', pro: '$10.99' };
-export const PLAN_ORDER: PlanName[] = ['basic', 'pro'];
+export const PLAN_PRICES: Record<PlanName, string> = { pro: '$5.99', elite: '$10.99' };
+export const PLAN_ORDER: PlanName[] = ['pro', 'elite'];

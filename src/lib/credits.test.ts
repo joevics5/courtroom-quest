@@ -143,10 +143,11 @@ describe('what to tell the player when a trial cannot start', () => {
 
 describe('plans', () => {
   it('reads which paid plan the player is on, and whether Live Voice is on', () => {
-    const basic = parseCreditStatus({ tier: 'pro', plan: 'basic', live_voice: false, live_voice_available: false });
-    expect(basic).toMatchObject({ plan: 'basic', live_voice: false, live_voice_available: false });
-    const pro = parseCreditStatus({ tier: 'pro', plan: 'pro', live_voice: true, live_voice_available: true });
-    expect(pro).toMatchObject({ plan: 'pro', live_voice: true });
+    const pro = parseCreditStatus({ tier: 'pro', plan: 'pro', live_voice: false, live_voice_available: false });
+    expect(pro).toMatchObject({ plan: 'pro', live_voice: false, live_voice_available: false });
+    const elite = parseCreditStatus({ tier: 'pro', plan: 'elite', live_voice: true, live_voice_available: true });
+    expect(elite).toMatchObject({ plan: 'elite', live_voice: true });
+    expect(parseCreditStatus({ tier: 'pro', plan: 'basic' })?.plan).toBeNull();
     expect(parseCreditStatus({ tier: 'free', plan: 'enterprise' })?.plan).toBeNull();
     expect(parseCreditStatus({ tier: 'free' })).toMatchObject({ plan: null, live_voice: false, live_voice_available: false });
   });
