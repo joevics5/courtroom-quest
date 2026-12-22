@@ -40,6 +40,26 @@ export const LANGUAGES: LanguageInfo[] = [
         'pregunta sugestiva; testimonio de oídas; prueba (evidence); veredicto "culpable" or "no culpable"; ' +
         '"más allá de toda duda razonable"; "carga de la prueba". Avoid gendered wording when a person\'s gender is not known.'
     }
+  },
+  {
+    code: 'it',
+    nativeName: 'Italiano',
+    englishName: 'Italian',
+    htmlLang: 'it',
+    dir: 'ltr',
+    ai: {
+      name: 'Italian',
+      style:
+        'Write the way Italian courts speak in a trial under the adversarial (accusatorio) procedure. ' +
+        'Address the judge as "Presidente" (never "Vostro Onore") and use the formal "Lei" in court. ' +
+        'Use these terms: the objection is "opposizione" and a lawyer says "Mi oppongo" (for example "Mi oppongo alla domanda, Presidente"); ' +
+        'the judge rules "Opposizione accolta" (the question is not admitted) or "Opposizione respinta" (the question is admitted); ' +
+        'esame diretto; controesame; riesame; esposizione introduttiva (opening statement); discussione finale (closing: the prosecutor\'s requisitoria, ' +
+        'the defense\'s arringa); pubblico ministero or pubblica accusa (prosecution); difesa (defense); l\'imputato; domanda suggestiva; ' +
+        'domanda nociva alla sincerità delle risposte; testimonianza indiretta ("de relato"); prova (evidence); verdetto "colpevole" or "non colpevole"; ' +
+        '"al di là di ogni ragionevole dubbio"; "onere della prova"; the judge or jury retires to the "camera di consiglio". ' +
+        'Avoid gendered wording when a person\'s gender is not known.'
+    }
   }
   // Next: Arabic (right-to-left, needs a non-Latin heading font).
   // { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', htmlLang: 'ar', dir: 'rtl' },
@@ -50,7 +70,6 @@ export const LANGUAGES: LanguageInfo[] = [
   // { code: 'de', nativeName: 'Deutsch', englishName: 'German', htmlLang: 'de', dir: 'ltr' },
   // { code: 'ja', nativeName: '日本語', englishName: 'Japanese', htmlLang: 'ja', dir: 'ltr' },
   // { code: 'ru', nativeName: 'Русский', englishName: 'Russian', htmlLang: 'ru', dir: 'ltr' },
-  // { code: 'it', nativeName: 'Italiano', englishName: 'Italian', htmlLang: 'it', dir: 'ltr' },
   // { code: 'tr', nativeName: 'Türkçe', englishName: 'Turkish', htmlLang: 'tr', dir: 'ltr' },
   // { code: 'ko', nativeName: '한국어', englishName: 'Korean', htmlLang: 'ko', dir: 'ltr' },
   // { code: 'vi', nativeName: 'Tiếng Việt', englishName: 'Vietnamese', htmlLang: 'vi', dir: 'ltr' },

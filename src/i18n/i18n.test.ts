@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import en from './locales/en.json';
 import es from './locales/es.json';
+import itLocale from './locales/it.json';
 import i18n, { setLanguage } from './index';
 import { LANGUAGES, matchBrowserLanguage, detectLanguage, LANGUAGE_STORAGE_KEY, aiLanguageInstruction } from './languages';
 
@@ -21,13 +22,15 @@ const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}|<\/?\w+>/g) ?? [
 
 describe('language registry', () => {
   it('only has fully set-up languages enabled', () => {
-    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es']);
+    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it']);
   });
 
   it('matches browser tags to enabled languages', () => {
     expect(matchBrowserLanguage(['es-MX', 'en'])).toBe('es');
     expect(matchBrowserLanguage(['es-AR'])).toBe('es');
     expect(matchBrowserLanguage(['fr-FR', 'es-CO'])).toBe('es');
+    expect(matchBrowserLanguage(['it-IT', 'en'])).toBe('it');
+    expect(matchBrowserLanguage(['it-CH'])).toBe('it');
     expect(matchBrowserLanguage(['fr-FR', 'ja'])).toBeNull();
   });
 
@@ -72,6 +75,39 @@ describe('locale files', () => {
   it('has no empty strings', () => {
     for (const [key, value] of Object.entries(esFlat)) expect(value.trim(), key).not.toBe('');
   });
+
+  const itFlat = flatten(itLocale as Tree);
+
+  it('Italian has exactly the same keys as English', () => {
+    expect(Object.keys(itFlat).sort()).toEqual(Object.keys(enFlat).sort());
+  });
+
+  // Like Spanish, Italian writes the case title in quotes with {{title}} (English builds "<title> case" with {{caseName}}).
+  it('Italian keeps every placeholder and tag from English', () => {
+    for (const key of Object.keys(enFlat)) {
+      if (DIFFERENT_VARIABLES.has(key)) continue;
+      expect(placeholders(itFlat[key]), key).toEqual(placeholders(enFlat[key]));
+    }
+    expect(placeholders(itFlat['preview.briefingProsecution'])).toEqual(['{{defendant}}', '{{title}}']);
+    expect(placeholders(itFlat['preview.briefingDefense'])).toEqual(['{{defendant}}', '{{title}}']);
+  });
+
+  it('Italian has no empty strings and no leftover English court terms', () => {
+    for (const [key, value] of Object.entries(itFlat)) expect(value.trim(), key).not.toBe('');
+    const all = Object.values(itFlat).join(' ');
+    expect(all).not.toMatch(/Your Honor|Vostro Onore|Sustained|Overruled/);
+  });
+
+  it('Italian uses the real courtroom terms', () => {
+    expect(itFlat['objection.title']).toBe('MI OPPONGO!');
+    expect(itFlat['court.rulingSustained']).toMatch(/^Opposizione accolta/);
+    expect(itFlat['court.rulingOverruled']).toMatch(/^Opposizione respinta/);
+    expect(itFlat['phaseNames.direct']).toBe('Esame diretto');
+    expect(itFlat['phaseNames.cross']).toBe('Controesame');
+    expect(itFlat['phaseNames.redirect']).toBe('Riesame');
+    expect(itFlat['court.openProsecution']).toContain('Presidente');
+    expect(itFlat['court.openProsecution']).toContain('al di là di ogni ragionevole dubbio');
+  });
 });
 
 describe('switching language', () => {
@@ -85,6 +121,16 @@ describe('switching language', () => {
     await setLanguage('en');
     expect(i18n.t('settings.title')).toBe('SETTINGS');
     expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('switches to Italian', async () => {
+    await setLanguage('it');
+    expect(i18n.t('settings.title')).toBe('IMPOSTAZIONI');
+    expect(i18n.t('landing.nextRank', { count: 1, rank: 'X' })).toBe('Ancora 1 vittoria per diventare X');
+    expect(i18n.t('landing.nextRank', { count: 3, rank: 'X' })).toBe('Ancora 3 vittorie per diventare X');
+    expect(document.documentElement.lang).toBe('it');
+    expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('it');
+    await setLanguage('en');
   });
 
   it('ignores languages that are not enabled', async () => {
@@ -109,6 +155,20 @@ describe('shared helpers follow the language', () => {
   });
 });
 
+describe('shared helpers in Italian', () => {
+  it('writes relative times and verdict words in Italian', async () => {
+    const { timeAgo } = await import('../lib/sessionInfo');
+    const { verdictText } = await import('../lib/verdictUtils');
+    await setLanguage('it');
+    expect(timeAgo(new Date(Date.now() - 5 * 60000).toISOString())).toBe('5 min fa');
+    expect(timeAgo(new Date(Date.now() - 3 * 3600000).toISOString())).toBe('3 ore fa');
+    expect(timeAgo(new Date(Date.now() - 24 * 3600000).toISOString())).toBe('1 giorno fa');
+    expect(verdictText('win')).toBe('Colpevole');
+    expect(verdictText('lose')).toBe('Non colpevole');
+    await setLanguage('en');
+  });
+});
+
 describe('AI language instruction', () => {
   it('adds nothing for English', () => {
     expect(aiLanguageInstruction('en')).toBe('');
@@ -122,6 +182,16 @@ describe('AI language instruction', () => {
     expect(note).toContain('Ha lugar');
     expect(note).toContain('"sustained"');
     expect(note).toContain('"GUILTY"');
+    expect(note).toContain('Never add stage directions');
+  });
+
+  it('asks for Italian courtroom speech: Presidente, Mi oppongo, esame diretto', () => {
+    const note = aiLanguageInstruction('it');
+    expect(note).toContain('Italian');
+    expect(note).toContain('Presidente');
+    expect(note).toContain('Mi oppongo');
+    expect(note).toContain('Opposizione accolta');
+    expect(note).toContain('controesame');
     expect(note).toContain('Never add stage directions');
   });
 

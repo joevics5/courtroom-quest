@@ -5,7 +5,8 @@ import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, detectLanguage, getLanguage, is
 
 /** Other languages load only when chosen, so English players never download them. */
 const LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
-  es: () => import('./locales/es.json')
+  es: () => import('./locales/es.json'),
+  it: () => import('./locales/it.json')
 };
 
 function applyDocumentLanguage(code: string) {
