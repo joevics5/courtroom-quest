@@ -1,7 +1,7 @@
 // Starts a Pro subscription: asks Paystack for a checkout page for the signed-in player and returns its address.
 // The player has to have a real account (an email), because Paystack needs one and the receipt goes there.
 //
-// Secrets to set:  PAYSTACK_SECRET_KEY, PAYSTACK_PRO_PLAN_CODE, and optionally SITE_URL (where Paystack sends the
+// Secrets to set:  PAYSTACK_SECRET_KEY, PAYSTACK_PRO_PLAN_CODE ($5.99 plan), PAYSTACK_ELITE_PLAN_CODE ($10.99 plan), and optionally SITE_URL (where Paystack sends the
 // player back to, e.g. https://www.courtroomgambit.app) and ALLOWED_ORIGINS.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -49,14 +49,19 @@ Deno.serve(async (req: Request) => {
     const user = u.user;
     if (user.is_anonymous || !user.email) return reply({ error: "account_required" }, 403);
 
+    // Which plan the player chose. Anything else is refused (an old app that sends nothing must not buy by accident).
+    let requested = "";
+    try { requested = String((await req.json())?.plan ?? ""); } catch { /* no body */ }
+    if (requested !== "pro" && requested !== "elite") return reply({ error: "unknown_plan" }, 400);
+
     const secretKey = Deno.env.get("PAYSTACK_SECRET_KEY");
-    const planCode = Deno.env.get("PAYSTACK_PRO_PLAN_CODE");
+    const planCode = Deno.env.get(requested === "elite" ? "PAYSTACK_ELITE_PLAN_CODE" : "PAYSTACK_PRO_PLAN_CODE");
     if (!secretKey || !planCode) {
-      console.error("[paystack-checkout] not configured: PAYSTACK_SECRET_KEY / PAYSTACK_PRO_PLAN_CODE");
+      console.error(`[paystack-checkout] not configured: PAYSTACK_SECRET_KEY / PAYSTACK_${requested.toUpperCase()}_PLAN_CODE`);
       return reply({ error: "Payments are not set up yet." }, 503);
     }
 
-    // Already Pro: do not take a second payment.
+    // Already on a paid plan: do not take a second payment. (Changing plan: manage or cancel the current one first.)
     const { data: sub } = await client
       .from("subscriptions")
       .select("status, current_period_end")
@@ -89,7 +94,7 @@ Deno.serve(async (req: Request) => {
         amount: plan.data.amount,
         currency: plan.data.currency,
         plan: planCode,
-        metadata: { user_id: user.id, purpose: "pro" },
+        metadata: { user_id: user.id, purpose: "subscription", plan: requested },
         ...(siteUrl ? { callback_url: `${siteUrl.replace(/\/$/, "")}/?upgrade=success` } : {}),
       }),
     });

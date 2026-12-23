@@ -16,6 +16,7 @@ import SceneBackdrop from './SceneBackdrop';
 import { gameButton, PANEL_SOFT } from './ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useVerdictAppeal } from '../lib/useVerdictAppeal';
+import { FREE_CREDITS } from '../lib/plans';
 import AppealPanel from './AppealPanel';
 import AppealForm from './AppealForm';
 import AppealResponseForm from './AppealResponseForm';
@@ -36,9 +37,11 @@ interface VerdictDisplayProps {
   onBack?: () => void;
   /** The judge granted an appeal and the case is back at the start of the pre-trial. */
   onReopenCase?: (session: CaseSession) => void;
+  /** A guest has used their free game: opens the free account sign-up. */
+  onCreateAccount?: () => void;
 }
 
-export default function VerdictDisplay({ verdict, caseTitle, currentLevel, playerRole, wins, onReturnHome, onBack, onReopenCase }: VerdictDisplayProps) {
+export default function VerdictDisplay({ verdict, caseTitle, currentLevel, playerRole, wins, onReturnHome, onBack, onReopenCase, onCreateAccount }: VerdictDisplayProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   // isWin reflects whether the PLAYER won their case, not the raw AI
@@ -303,6 +306,16 @@ export default function VerdictDisplay({ verdict, caseTitle, currentLevel, playe
 
           {/* what next */}
           <div className="space-y-3">
+            {/* A guest has had their one free game: this is the moment to ask them to sign up. */}
+            {user?.is_anonymous && onCreateAccount && (
+              <section className="rounded-2xl border border-[#FFD43B]/50 bg-[#FFD43B]/10 p-4 text-center" data-testid="guest-signup">
+                <h3 className="font-game text-2xl text-white leading-none mb-1">{t('verdictScreen.guestTitle')}</h3>
+                <p className="text-sm text-white/80 mb-3">{t('verdictScreen.guestBody', { credits: FREE_CREDITS })}</p>
+                <button type="button" onClick={onCreateAccount} className={`${gameButton('gold', 'md')} w-full`}>
+                  {t('verdictScreen.guestButton')}
+                </button>
+              </section>
+            )}
             {appeal.showPanel && appeal.stage && (
               <AppealPanel
                 stage={appeal.stage}

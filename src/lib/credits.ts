@@ -1,17 +1,27 @@
 import i18n, { currentLocale } from '../i18n';
 import { supabase } from './supabase';
 import { getDeviceId } from './deviceId';
+import { PAID_CREDITS, FREE_CREDITS } from './plans';
 import type { TrialType } from '../types';
 
 /** Trial credits: what each length costs, what a player has left, and what their plan may start.
  *  The server (start_trial) is the authority; this file only reads its answers and mirrors its rules for display. */
 
+/** 'pro' here means "paid": a player on either paid plan has everything a free player is locked out of.
+ *  Which paid plan they are on is `plan`. */
 export type Tier = 'guest' | 'free' | 'pro';
+export type PlanName = 'pro' | 'elite';
 
 export interface CreditStatus {
   /** False while the credit rules are switched off: nothing is charged, locked or shown. */
   enforced: boolean;
   tier: Tier;
+  /** The paid plan, or null for a guest or free player. */
+  plan: PlanName | null;
+  /** Live Voice is switched on for this player (Pro, and the feature has launched). */
+  live_voice: boolean;
+  /** Live Voice has launched, so the Pro plan can be sold. */
+  live_voice_available: boolean;
   allowance: number;
   allowance_used: number;
   allowance_left: number;
@@ -48,7 +58,7 @@ export type StartTrialResult =
     };
 
 /** Credits a trial of this length costs (the same numbers as the database). */
-export const CREDIT_COSTS: Record<number, number> = { 5: 1, 10: 1.5, 20: 3, 30: 5 };
+export const CREDIT_COSTS: Record<number, number> = { 5: 1, 10: 2, 20: 4, 30: 6 };
 
 const isTier = (v: unknown): v is Tier => v === 'guest' || v === 'free' || v === 'pro';
 const num = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : Number.isFinite(Number(v)) ? Number(v) : fallback);
@@ -60,6 +70,9 @@ export function parseCreditStatus(raw: unknown): CreditStatus | null {
   return {
     enforced: r.enforced !== false,
     tier: r.tier,
+    plan: r.plan === 'pro' || r.plan === 'elite' ? r.plan : null,
+    live_voice: r.live_voice === true,
+    live_voice_available: r.live_voice_available === true,
     allowance: num(r.allowance),
     allowance_used: num(r.allowance_used),
     allowance_left: num(r.allowance_left),
@@ -69,7 +82,7 @@ export function parseCreditStatus(raw: unknown): CreditStatus | null {
     allowed_minutes: Array.isArray(r.allowed_minutes) ? r.allowed_minutes.map(Number).filter(Number.isFinite) : [5, 10],
     jury_allowed: r.jury_allowed === true,
     all_cases_allowed: r.all_cases_allowed === true,
-    costs: r.costs && typeof r.costs === 'object' ? (r.costs as Record<string, number>) : { '5': 1, '10': 1.5, '20': 3, '30': 5 },
+    costs: r.costs && typeof r.costs === 'object' ? (r.costs as Record<string, number>) : { '5': 1, '10': 2, '20': 4, '30': 6 },
     coins: Math.max(0, num(r.coins)),
     swap_cost: num(r.swap_cost, 150) || 150,
     swaps_left: Math.max(0, num(r.swaps_left_today))
@@ -126,7 +139,7 @@ export function creditsLeftLabel(status: CreditStatus | null): string {
   const left = formatCredits(status.remaining);
   const count = status.remaining;
   if (status.tier === 'guest') return i18n.t('credits.leftGuest', { count, left, total: formatCredits(status.allowance + status.bonus) });
-  if (status.tier === 'pro') return i18n.t('credits.leftPro', { count, left });
+  if (status.tier === 'pro') return i18n.t('credits.leftPaid', { count, left });
   return i18n.t('credits.leftFree', { count, left });
 }
 
@@ -161,22 +174,26 @@ export function adviceFor(result: StartTrialResult, now: Date = new Date()): Sta
   const guest = failure.tier === 'guest';
   switch (failure.error) {
     case 'duration_locked':
-      return { title: i18n.t('credits.durationTitle'), message: i18n.t('credits.durationMsg'), canUpgrade: !guest, needsAccount: guest };
+      return {
+        title: i18n.t('credits.durationTitle'),
+        message: guest ? i18n.t('credits.durationGuestMsg', { free: FREE_CREDITS }) : i18n.t('credits.durationMsg', { credits: PAID_CREDITS }),
+        canUpgrade: !guest, needsAccount: guest
+      };
     case 'jury_locked':
-      return { title: i18n.t('credits.juryTitle'), message: i18n.t('credits.juryMsg'), canUpgrade: !guest, needsAccount: guest };
+      return { title: i18n.t('credits.juryTitle'), message: i18n.t('credits.juryMsg', { credits: PAID_CREDITS }), canUpgrade: !guest, needsAccount: guest };
     case 'case_locked':
-      return { title: i18n.t('credits.caseTitle'), message: i18n.t('credits.caseMsg'), canUpgrade: !guest, needsAccount: guest };
+      return { title: i18n.t('credits.caseTitle'), message: i18n.t('credits.caseMsg', { credits: PAID_CREDITS }), canUpgrade: !guest, needsAccount: guest };
     case 'guest_limit':
-      return { title: i18n.t('credits.guestLimitTitle'), message: i18n.t('credits.guestLimitMsg'), canUpgrade: false, needsAccount: true };
+      return { title: i18n.t('credits.guestLimitTitle'), message: i18n.t('credits.guestLimitMsg', { credits: FREE_CREDITS }), canUpgrade: false, needsAccount: true };
     case 'no_credits': {
-      if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest'), canUpgrade: false, needsAccount: true, outOfCredits: true };
+      if (guest) return { title: i18n.t('credits.outTitle'), message: i18n.t('credits.outGuest', { credits: FREE_CREDITS }), canUpgrade: false, needsAccount: true, outOfCredits: true };
       const back = comesBackText(failure.resets_at, now);
       const needs = failure.cost !== undefined ? i18n.t('credits.needs', { cost: creditCostLabel2(failure.cost), have: formatCredits(failure.remaining ?? 0) }) : '';
       return {
         title: i18n.t('credits.outTitle'),
         message: failure.tier === 'pro'
-          ? i18n.t('credits.outPro', { needs, back: back || i18n.t('credits.soon') })
-          : i18n.t('credits.outFree', { needs, back: back || i18n.t('credits.tomorrow') }),
+          ? i18n.t('credits.outPaid', { needs, back: back || i18n.t('credits.soon') })
+          : i18n.t('credits.outFree', { needs, back: back || i18n.t('credits.nextMonth'), credits: PAID_CREDITS }),
         canUpgrade: failure.tier !== 'pro',
         needsAccount: false,
         outOfCredits: true
@@ -235,8 +252,8 @@ export type CheckoutResult =
   | { error: 'account_required' | 'already_pro' | 'not_ready' | 'failed' };
 
 /** Asks the server for a Paystack checkout page for the Pro plan. */
-export async function startProCheckout(): Promise<CheckoutResult> {
-  const { data, error } = await supabase.functions.invoke('paystack-checkout', { body: {} });
+export async function startCheckout(plan: PlanName): Promise<CheckoutResult> {
+  const { data, error } = await supabase.functions.invoke('paystack-checkout', { body: { plan } });
   if (!error && data && typeof data.url === 'string') return { url: data.url };
   // A non-2xx reply carries the reason in its body.
   let reason: string | undefined = data && typeof data.error === 'string' ? data.error : undefined;
@@ -245,7 +262,7 @@ export async function startProCheckout(): Promise<CheckoutResult> {
     try { reason = (await response.json())?.error; } catch { /* no readable body */ }
   }
   if (reason === 'account_required') return { error: 'account_required' };
-  if (reason === 'already_pro') return { error: 'already_pro' };
+  if (reason === 'already_pro' || reason === 'already_subscribed') return { error: 'already_pro' };
   if (reason === 'Payments are not set up yet.') return { error: 'not_ready' };
   return { error: 'failed' };
 }

@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Verdict } from '../types';
 
-vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', user_metadata: {} } }) }));
+const auth = vi.hoisted(() => ({ user: { id: 'u1', is_anonymous: false, user_metadata: {} } as Record<string, unknown> }));
+vi.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
 vi.mock('../lib/database', () => ({
   db: {
     coins: { getEarnedForSession: vi.fn().mockResolvedValue(null) },
@@ -30,7 +31,7 @@ const verdict = (over: Partial<Verdict> = {}): Verdict => ({
 const base = { caseTitle: 'State v. Rivera', currentLevel: 'Junior Counsel', playerRole: 'defense' as const, onReturnHome: () => {} };
 
 describe('VerdictDisplay', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); auth.user = { id: 'u1', is_anonymous: false, user_metadata: {} }; });
 
   it('a win shows VICTORY, the score and the share button', () => {
     // A defense win: the AI rated the prosecution's case 18, so the court found the defense's case 82 strong.
@@ -192,5 +193,21 @@ describe('VerdictDisplay', () => {
     const evidence = screen.getByText('EVIDENCE CITED');
     expect(jury.compareDocumentPosition(rulings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(rulings.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('asks a guest to create a free account once their free game is done', () => {
+    auth.user = { id: 'g1', is_anonymous: true, user_metadata: {} };
+    const onCreateAccount = vi.fn();
+    render(<VerdictDisplay verdict={verdict()} {...base} onCreateAccount={onCreateAccount} />);
+    const card = screen.getByTestId('guest-signup');
+    expect(card).toHaveTextContent('Want to play more?');
+    expect(card).toHaveTextContent('10 credits every month');
+    fireEvent.click(screen.getByRole('button', { name: 'CREATE A FREE ACCOUNT' }));
+    expect(onCreateAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not show the sign-up card to someone who already has an account', () => {
+    render(<VerdictDisplay verdict={verdict()} {...base} onCreateAccount={vi.fn()} />);
+    expect(screen.queryByTestId('guest-signup')).toBeNull();
   });
 });

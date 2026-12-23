@@ -159,7 +159,7 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
                 </span>
                 {isLocked(status, { mode: court.type }) && (
                   <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-[#FFD43B] px-2 py-0.5 text-[11px] font-black text-black">
-                    <Lock className="w-3 h-3" aria-hidden="true" />PRO
+                    <Lock className="w-3 h-3" aria-hidden="true" />{t('credits.premiumBadge')}
                   </span>
                 )}
                 <span className="flex-1 min-w-0">
@@ -197,7 +197,7 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
                   >
                     {isLocked(status, { minutes: len.value }) && (
                       <span className="absolute -top-2 -right-1 flex items-center gap-0.5 rounded-full bg-[#FFD43B] px-1.5 py-px text-[10px] font-black text-black">
-                        <Lock className="w-2.5 h-2.5" aria-hidden="true" />PRO
+                        <Lock className="w-2.5 h-2.5" aria-hidden="true" />{t('credits.premiumBadge')}
                       </span>
                     )}
                     <span className={`block font-game text-4xl leading-none ${selected ? 'text-black' : 'text-white'}`}>{len.big}</span>
