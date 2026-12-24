@@ -203,6 +203,9 @@ Deno.serve(async (req: Request) => {
           prompt_tokens: Number(usage.promptTokenCount) || 0,
           output_tokens: Number(usage.candidatesTokenCount) || 0,
           thought_tokens: Number(usage.thoughtsTokenCount) || 0,
+          // Input tokens served from Gemini's prompt cache (about 10% of the normal input price). Measures whether the
+          // repeated part of our prompts is large and stable enough to be cached.
+          cached_tokens: Number(usage.cachedContentTokenCount) || 0,
         });
 
         return new Response(
