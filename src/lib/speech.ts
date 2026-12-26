@@ -240,7 +240,8 @@ function pickVoice(role: VoiceRole, tag: string): SpeechSynthesisVoice | null {
   const ranked = rankVoices(tag);
   if (ranked.length === 0) return null;
 
-  const saved = getPreferredVoiceURI();
+  // The player's pick is for the game's language; a line read out in another language uses automatic voices.
+  const saved = baseOf(tag) === baseOf(speechTag()) ? getPreferredVoiceURI() : null;
   const chosen = saved ? ranked.find(r => r.voice.voiceURI === saved) : undefined;
   if (chosen) return chosen.voice;
 
@@ -259,12 +260,12 @@ const ROLE_VOICE_CONFIG: Record<VoiceRole, { pitch: number; rate: number; voiceI
 };
 
 /** Builds an utterance for a role in the game's language. */
-function buildUtterance(role: VoiceRole, text: string): SpeechSynthesisUtterance {
+function buildUtterance(role: VoiceRole, text: string, lang?: string): SpeechSynthesisUtterance {
   const utterance = new SpeechSynthesisUtterance(text);
   const config = ROLE_VOICE_CONFIG[role];
   utterance.pitch = config.pitch;
   utterance.rate = config.rate;
-  const tag = speechTag();
+  const tag = lang || speechTag();
   const voice = pickVoice(role, tag);
   if (voice) utterance.voice = voice;
   // With no voice for the language, the lang alone makes the browser choose its default for it.
@@ -285,7 +286,7 @@ export function previewVoice(text: string, role: VoiceRole = 'judge'): boolean {
  * When it is not (muted, outside a trial screen, no speech support, empty text) `onEnd` is
  * called straight away so anything waiting on "speech finished" never hangs.
  */
-export function speakAs(role: VoiceRole, text: string, onEnd?: () => void): boolean {
+export function speakAs(role: VoiceRole, text: string, onEnd?: () => void, lang?: string): boolean {
   if (!canSpeak() || !text?.trim()) {
     onEnd?.();
     return false;
@@ -295,7 +296,8 @@ export function speakAs(role: VoiceRole, text: string, onEnd?: () => void): bool
   // starts speaking, whatever counsel was still reading out is cut off.
   if (role !== 'counsel') stopSpeakingRole('counsel');
 
-  const utterance = buildUtterance(role, text);
+  // `lang` is for a line that is in another language than the game's (the other player's, not yet translated).
+  const utterance = buildUtterance(role, text, lang);
   roleOf.set(utterance, role);
 
   // 'error' fires instead of 'end' if speech gets interrupted/blocked (tab backgrounded,

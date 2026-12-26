@@ -766,6 +766,27 @@ export const db = {
       return (data || []) as TrialEvent[];
     },
 
+    /** Translations of this game's lines into `lang`, as trial event id -> text. */
+    async getTranslations(sessionId: string, lang: string): Promise<Map<string, string>> {
+      const { data, error } = await (supabase as any)
+        .from('trial_event_translations')
+        .select('event_id, content, trial_events!inner(session_id)')
+        .eq('lang', lang)
+        .eq('trial_events.session_id', sessionId);
+      if (error) throw error;
+      const out = new Map<string, string>();
+      for (const row of (data || []) as { event_id: string; content: string }[]) out.set(row.event_id, row.content);
+      return out;
+    },
+
+    /** Saves a translation of a line. The first one saved for a line and language stays (a repeat is ignored). */
+    async saveTranslation(eventId: string, lang: string, content: string): Promise<void> {
+      const { error } = await (supabase as any)
+        .from('trial_event_translations')
+        .insert({ event_id: eventId, lang, content });
+      if (error && error.code !== '23505') throw error;
+    },
+
     async deleteSessionEvents(sessionId: string): Promise<void> {
       const { error } = await supabase
         .from('trial_events')

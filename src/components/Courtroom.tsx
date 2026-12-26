@@ -58,6 +58,8 @@ import { buildLeaveSave, restoreTotalTime, shouldAutoPauseOnHide, startsPaused }
 import { useTrialLifecycle } from '../lib/useTrialLifecycle';
 import { useSpeechRecognition } from '../lib/useSpeechRecognition';
 import { canSpeak, enterSpeechScope, speakAs, stopSpeaking, stopSpeakingRole } from '../lib/speech';
+import { LanguageRelay, languageKey, parseSideLanguage, sameLanguage, translateVerdictText } from '../lib/languageRelay';
+import { translateLine } from '../lib/translateLine';
 import SpeechToggle from './SpeechToggle';
 import type { CaseSession, Evidence, Witness, TrialEvent, Verdict, TrialDuration, TrialType, Case, EventType } from '../types';
 
@@ -213,8 +215,16 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
   // mandatory-statement gate reads from this instead of `events`
   // directly so it always sees the statement that was just saved.
   /** Every line this screen writes is stamped with who wrote it, so the other screen knows it is theirs to read out. */
-  const addTrialEvent = (e: Parameters<typeof db.trialEvents.addEvent>[0]) =>
-    db.trialEvents.addEvent({ ...e, metadata: { ...(e.metadata || {}), ...authorTag(user.id) } });
+  // Two players on two devices can each use their own language: the relay stamps the language on every line this
+  // screen writes, translates it for the other player, and shows the other player's lines in my language.
+  const relayRef = useRef<LanguageRelay | null>(null);
+  const addTrialEvent = async (e: Parameters<typeof db.trialEvents.addEvent>[0]) => {
+    const relay = relayRef.current;
+    const meta = { ...(e.metadata || {}), ...authorTag(user.id) };
+    const saved = await db.trialEvents.addEvent({ ...e, metadata: relay ? relay.stamp(meta) : meta });
+    if (relay) void relay.translateOutgoing(saved); // not awaited: my own screen never waits for the translation
+    return saved;
+  };
   const eventsRef = useRef<TrialEvent[]>([]);
   const trialLoadedRef = useRef(false);
   useEffect(() => {
@@ -242,6 +252,20 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
    // Two people on two devices: a game can take days. Nobody has to press Pause: your own clock stands
    // still while you are away, and the other player carries on with their turn.
    const onlineTwoPlayer = isMultiplayer && !sameDevicePlay;
+   // The language each player uses is published in the game, one key per side, so each screen knows what to translate into.
+   const liveStateRef = useRef<Record<string, any> | null>(null);
+   useEffect(() => { liveStateRef.current = liveState; }, [liveState]);
+   if (onlineTwoPlayer && !relayRef.current) {
+     const otherSide: 'prosecution' | 'defense' = playerRole === 'prosecution' ? 'defense' : 'prosecution';
+     relayRef.current = new LanguageRelay({
+       myUserId: user.id,
+       getMyLang: () => i18n.resolvedLanguage || i18n.language || 'en',
+       getOtherLang: () => parseSideLanguage(liveStateRef.current ?? (session.session_state as Record<string, any> | null), otherSide),
+       translate: translateLine,
+       loadTranslations: lang => db.trialEvents.getTranslations(session.id, lang),
+       saveTranslation: (id, lang, content) => db.trialEvents.saveTranslation(id, lang, content)
+     });
+   }
    const [timerPaused, setTimerPaused] = useState(() => !onlineTwoPlayer && startsPaused(session as any, practiceMode));
    const [pausedForDefense, setPausedForDefense] = useState(false);
    const [phaseTimeRemaining, setPhaseTimeRemaining] = useState<Record<number, number>>(() => {
@@ -493,7 +517,15 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
 
       setEvidence(evidenceData);
       setWitnesses(witnessData);
-      setEvents(eventsData);
+      // A game picked up again: the other player's earlier lines show in my language where a translation exists.
+      let loadedEvents = eventsData;
+      const relay = relayRef.current;
+      if (relay) {
+        const got = await relay.receive(eventsData.filter(e => isRemoteEvent(e, user.id)));
+        const shown = new Map(got.events.map(e => [e.id, e]));
+        loadedEvents = eventsData.map(e => shown.get(e.id) ?? e);
+      }
+      setEvents(loadedEvents);
       eventsData.forEach(e => spokenRef.current.add(e.id));
       trialLoadedRef.current = true;
       setCaseData(caseInfo);
@@ -518,6 +550,14 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
     db.sessions.mergeState(session.id, { [key]: humanDisplayName }).catch(err => console.error('Failed to save my name:', err));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onlineTwoPlayer, showPreTrial, session.id, playerRole, humanDisplayName]);
+
+  // Tell the other screen which language I read, so it translates its lines for me (and again if I switch).
+  useEffect(() => {
+    if (!onlineTwoPlayer || showPreTrial) return;
+    const lang = i18n.resolvedLanguage || i18n.language || 'en';
+    db.sessions.mergeState(session.id, { [languageKey(playerRole)]: lang }).catch(err => console.error('Failed to save my language:', err));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlineTwoPlayer, showPreTrial, session.id, playerRole, i18n.resolvedLanguage]);
 
   // Tell the other player what I am doing: typing, or speaking into the microphone.
   const lastActivityRef = useRef<{ kind: ActivityKind; at: number }>({ kind: 'idle', at: 0 });
@@ -561,24 +601,53 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
         const known = new Set(eventsRef.current.map(e => e.id));
         const newOnes = freshEvents.filter(e => !known.has(e.id));
         if (newOnes.length > 0) {
-          setEvents(prev => [...prev, ...newOnes]);
+          const relay = onlineTwoPlayer ? relayRef.current : null;
+          const remote = onlineTwoPlayer ? newOnes.filter(e => isRemoteEvent(e, user.id)) : [];
+          // The other player's lines in my language: translated when the translation is there, otherwise the
+          // original (marked translating) until it arrives, so nobody waits to object.
+          const got = relay ? await relay.receive(remote) : null;
+          const shownById = new Map((got?.events ?? []).map(e => [e.id, e]));
+          setEvents(prev => [...prev, ...newOnes.map(e => shownById.get(e.id) ?? e)]);
           if (onlineTwoPlayer) {
-            const remote = newOnes.filter(e => isRemoteEvent(e, user.id));
             for (const e of remote) {
               if (spokenRef.current.has(e.id)) continue;
-              spokenRef.current.add(e.id);
-              // Both screens read the trial out: what the other player's screen wrote is read out here.
-              const voice = voiceRoleFor(e);
-              if (voice) speakAs(voice, e.content);
+              const shown = shownById.get(e.id) ?? e;
+              // Both screens read the trial out. A line still being translated is read out when it is ready.
+              if (!shown.metadata?.translating) {
+                spokenRef.current.add(e.id);
+                const voice = voiceRoleFor(shown);
+                if (voice) speakAs(voice, shown.content);
+              }
               setCurrentSpeaker(e.speaker_role === 'judge' ? 'judge' : e.speaker_role === 'witness' ? 'witness' : (e.speaker_role as 'prosecution' | 'defense'));
               // The opposing counsel's statements and questions are what I can object to.
-              if (e.speaker_role === otherSide && e.event_type !== 'objection' && e.event_type !== 'ruling') setLastProsecutionEvent(e);
+              if (e.speaker_role === otherSide && e.event_type !== 'objection' && e.event_type !== 'ruling') setLastProsecutionEvent(shown);
               // They objected to my question: my clock stands still until I speak again.
               if (e.event_type === 'objection' && e.speaker_role === otherSide) pauseForObjection();
             }
             // Whoever is on the stand, the exhibits filed: the same on both screens.
             setTurnState(prev => (prev ? applyRemoteEvents(prev, remote) : prev));
           }
+        }
+
+        // Lines still waiting for their translation: swap them in when they arrive, read them out then.
+        const relayNow = onlineTwoPlayer ? relayRef.current : null;
+        if (relayNow?.hasPending) {
+          void relayNow.refreshPending().then(res => {
+            const patch = (e: TrialEvent) => {
+              eventsRef.current = eventsRef.current.map(x => (x.id === e.id ? e : x));
+              setEvents(prev => prev.map(x => (x.id === e.id ? e : x)));
+              setLastProsecutionEvent(prev => (prev && prev.id === e.id ? e : prev));
+            };
+            const speak = (e: TrialEvent, lang?: string) => {
+              if (spokenRef.current.has(e.id)) return;
+              spokenRef.current.add(e.id);
+              const voice = voiceRoleFor(e);
+              if (voice) speakAs(voice, e.content, undefined, lang);
+            };
+            res.translated.forEach(e => { patch(e); speak(e); });
+            // No translation could be made: the line stays as it was written, read out in its own language.
+            res.gaveUp.forEach(e => { patch(e); speak(e, typeof e.metadata?.lang === 'string' ? e.metadata.lang : undefined); });
+          }).catch(() => {});
         }
 
         if (freshSession) {
@@ -2381,16 +2450,26 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
     }
     if (fresh.current_phase === 'completed') {
       verdictFollowedRef.current = true;
-      db.verdicts.getSessionVerdict(session.id).then(v => {
+      db.verdicts.getSessionVerdict(session.id).then(async v => {
         if (!v) { verdictFollowedRef.current = false; return; }
         const jury = !!st.deliberationLive && st.deliberationLive.mode === 'jury';
+        // The verdict was written in the language of the screen that ran it: the other player reads it in theirs.
+        // The translation runs while they look over the ballots; if it fails or is slow, they get the original.
+        const myLang = i18n.resolvedLanguage || i18n.language || 'en';
+        const writtenIn = typeof st.verdictLang === 'string' ? st.verdictLang : null;
+        const inMyLanguage: Promise<typeof v> = writtenIn && !sameLanguage(writtenIn, myLang)
+          ? Promise.race([
+              translateVerdictText(v, writtenIn, myLang, translateLine),
+              new Promise<typeof v>(resolve => setTimeout(() => resolve(v), 8000))
+            ])
+          : Promise.resolve(v);
         if (jury) {
           // Same as the player who ran it: look over the ballots, then on to the verdict.
           setDeliberation(d => (d ? { ...d, votingRound: null, stage: 'done' } : d));
-          verdictContinueRef.current = () => { setDeliberation(null); onComplete(v); };
+          verdictContinueRef.current = () => { setDeliberation(null); void inMyLanguage.then(tv => onComplete(tv)); };
         } else {
           setDeliberation(null);
-          onComplete(v);
+          onComplete(await inMyLanguage);
         }
       }).catch(() => { verdictFollowedRef.current = false; });
     }
@@ -2401,7 +2480,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
     if (verdictStartedRef.current || !aliveRef.current) return;
     verdictStartedRef.current = true;
     // Two players: tell the other screen right away, so both of them watch the deliberation together.
-    if (onlineTwoPlayer) db.sessions.mergeState(session.id, { verdictStarted: true }).catch(err => console.error('Failed to announce the verdict:', err));
+    if (onlineTwoPlayer) db.sessions.mergeState(session.id, { verdictStarted: true, verdictLang: i18n.resolvedLanguage || i18n.language || 'en' }).catch(err => console.error('Failed to announce the verdict:', err));
 
     // Stop the clocks so nothing auto-advances during deliberation.
     if (timerRef.current) clearInterval(timerRef.current);

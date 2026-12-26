@@ -14,7 +14,8 @@ import i18n from '@/i18n';
 import { aiLanguageInstruction } from '@/i18n/languages';
 
 /** Adds the player's language instruction (nothing for English). */
-function withLanguage(system: string): string {
+function withLanguage(system: string, skip = false): string {
+  if (skip) return system;
   const note = aiLanguageInstruction(i18n.resolvedLanguage || i18n.language);
   return note ? `${system}\n\n${note}` : system;
 }
@@ -36,7 +37,7 @@ export class SupabaseEdgeProvider extends BaseAIProvider {
     const usage = getAiUsageContext();
     const { data, error } = await supabase.functions.invoke('ai-generate', {
       body: {
-        system: withLanguage(request.system),
+        system: withLanguage(request.system, request.skipLanguageNote),
         user: request.user,
         maxTokens: request.maxTokens ?? 2048,
         temperature: request.temperature ?? 0.7,

@@ -12,6 +12,8 @@ export interface AIRequest {
   maxTokens?: number;
   temperature?: number;
   responseFormat?: 'text' | 'json';
+  /** Leave out the player's language note: the prompt says which language to write in itself (translation). */
+  skipLanguageNote?: boolean;
 }
 
 export interface AIResponse {
