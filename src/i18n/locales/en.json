@@ -1462,5 +1462,23 @@
   },
   "shareCase": {
     "message": "Think you can win “{{title}}”? Play as defense or prosecution in court."
+  },
+  "judgeLines": {
+    "opening": "{{name}}, you may proceed with your opening statement.",
+    "callProsecution_first": "Prosecution, you may call your first witness.",
+    "callProsecution_second": "Prosecution, you may call your second witness.",
+    "callProsecution_third": "Prosecution, you may call your third witness.",
+    "callProsecution_other": "Prosecution, you may call your witness.",
+    "callDefense_first": "Defense, you may call your first witness.",
+    "callDefense_second": "Defense, you may call your second witness.",
+    "callDefense_third": "Defense, you may call your third witness.",
+    "callDefense_other": "Defense, you may call your witness.",
+    "crossNamed": "{{name}}, you may proceed with cross-examination.",
+    "crossProsecution": "Prosecution, you may proceed with cross-examination.",
+    "redirectProsecution": "Prosecution, do you wish to redirect?",
+    "redirectDefense": "Defense, do you wish to redirect?",
+    "closingProsecution": "Prosecution, you may proceed with your closing argument.",
+    "closingNamed": "{{name}}, you may proceed with your closing argument.",
+    "fallback": "Counsel, you may proceed."
   }
 }

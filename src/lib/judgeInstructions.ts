@@ -1,90 +1,82 @@
 /**
- * Hardcoded Judge Instructions
- * These are predictable, standard court instructions that appear before each counsel action phase
+ * Judge instructions
+ * The standard line the judge speaks before each counsel action phase. The wording lives in the translation
+ * files (judgeLines.*), so every player reads and hears it in their own language. Each instruction is a key plus
+ * (sometimes) the counsel's name, so the same decision picks the recorded sentence for the judge's voice.
  */
 
+import i18n from '../i18n';
+import { LEVELS } from './levels';
 import type { TrialPhase } from './trialConfig';
 
 export interface JudgeInstructionContext {
   prosecutorName: string;
-  defenseName?: string; // Optional, defaults to "Defense" or "Defense Counsel"
+  defenseName?: string; // Optional, defaults to the word for "Defense" in the player's language
   nextPhase: TrialPhase;
   witnessNumber?: number; // For witness phases
 }
 
+/** Which line the judge says, and the name it is addressed to (only the lines that use a name have one). */
+export interface JudgeInstructionSpec {
+  /** A judgeLines.* key, e.g. 'opening' or 'callDefense_second'. */
+  key: string;
+  /** The counsel's name as stored (before cleaning for speech). */
+  name?: string;
+}
+
+const TITLE_PREFIXES = ['District Attorney', 'State Attorney', 'Attorney', ...LEVELS.map(l => l.title)]
+  .sort((a, b) => b.length - a.length);
+
 /**
- * Get the hardcoded judge instruction for a given phase
+ * The name as the judge says it. A "(Division)" ending is dropped everywhere. In English the title stays
+ * ("Attorney Grace Okafor"); in other languages the English title is dropped, so the judge says just
+ * "Grace Okafor" instead of mixing English into a Spanish or Italian sentence.
  */
-export function getJudgeInstructionForPhase(context: JudgeInstructionContext): string {
-  const { prosecutorName, defenseName = 'Defense', nextPhase, witnessNumber } = context;
+export function spokenCounselName(name: string, language: string = i18n.language): string {
+  let out = name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (!language.toLowerCase().startsWith('en')) {
+    for (const prefix of TITLE_PREFIXES) {
+      if (out.toLowerCase().startsWith(prefix.toLowerCase() + ' ')) { out = out.slice(prefix.length).trim(); break; }
+    }
+  }
+  return out;
+}
+
+const ordinal = (n?: number) => (n === 1 ? 'first' : n === 2 ? 'second' : n === 3 ? 'third' : 'other');
+
+/** Decides which instruction the judge gives before a phase. */
+export function judgeInstructionSpec(context: JudgeInstructionContext): JudgeInstructionSpec {
+  const { prosecutorName, nextPhase, witnessNumber } = context;
+  const defenseName = context.defenseName ?? i18n.t('roles.defense');
   const phaseName = nextPhase.name.toLowerCase();
 
-  // Opening Statements
-  if (phaseName.includes('opening statement - prosecution')) {
-    return `${prosecutorName}, you may proceed with your opening statement.`;
-  }
+  // Opening statements
+  if (phaseName.includes('opening statement - prosecution')) return { key: 'opening', name: prosecutorName };
+  if (phaseName.includes('opening statement - defense')) return { key: 'opening', name: defenseName };
 
-  if (phaseName.includes('opening statement - defense')) {
-    return `${defenseName}, you may proceed with your opening statement.`;
-  }
+  // Prosecution witness: called by the prosecution, cross-examined by the defense
+  if (phaseName.includes('prosecution witness') && phaseName.includes('direct examination')) return { key: `callProsecution_${ordinal(witnessNumber)}` };
+  if (phaseName.includes('prosecution witness') && phaseName.includes('cross-examination')) return { key: 'crossNamed', name: defenseName };
 
-  // Direct Examination - Prosecution
-  if (phaseName.includes('prosecution witness') && phaseName.includes('direct examination')) {
-    if (witnessNumber === 1) {
-      return `Prosecution, you may call your first witness.`;
-    } else if (witnessNumber === 2) {
-      return `Prosecution, you may call your second witness.`;
-    } else if (witnessNumber === 3) {
-      return `Prosecution, you may call your third witness.`;
-    } else {
-      return `Prosecution, you may call your witness.`;
-    }
-  }
+  // Defense witness: called by the defense, cross-examined by the prosecution
+  if (phaseName.includes('defense witness') && phaseName.includes('direct examination')) return { key: `callDefense_${ordinal(witnessNumber)}` };
+  if (phaseName.includes('defense witness') && phaseName.includes('cross-examination')) return { key: 'crossProsecution' };
 
-  // Cross-Examination - Defense cross-examining prosecution witness
-  if (phaseName.includes('prosecution witness') && phaseName.includes('cross-examination')) {
-    return `${defenseName}, you may proceed with cross-examination.`;
-  }
+  // Redirect
+  if (phaseName.includes('prosecution witness') && phaseName.includes('redirect')) return { key: 'redirectProsecution' };
+  if (phaseName.includes('defense witness') && phaseName.includes('redirect')) return { key: 'redirectDefense' };
 
-  // Direct Examination - Defense
-  if (phaseName.includes('defense witness') && phaseName.includes('direct examination')) {
-    if (witnessNumber === 1) {
-      return `Defense, you may call your first witness.`;
-    } else if (witnessNumber === 2) {
-      return `Defense, you may call your second witness.`;
-    } else if (witnessNumber === 3) {
-      return `Defense, you may call your third witness.`;
-    } else {
-      return `Defense, you may call your witness.`;
-    }
-  }
+  // Closing statements
+  if (phaseName.includes('closing statement - prosecution')) return { key: 'closingProsecution' };
+  if (phaseName.includes('closing statement - defense')) return { key: 'closingNamed', name: defenseName };
 
-  // Cross-Examination - Prosecution cross-examining defense witness
-  if (phaseName.includes('defense witness') && phaseName.includes('cross-examination')) {
-    return `Prosecution, you may proceed with cross-examination.`;
-  }
+  return { key: 'fallback' };
+}
 
-  // Redirect - Prosecution redirect
-  if (phaseName.includes('prosecution witness') && phaseName.includes('redirect')) {
-    return `Prosecution, do you wish to redirect?`;
-  }
-
-  // Redirect - Defense redirect
-  if (phaseName.includes('defense witness') && phaseName.includes('redirect')) {
-    return `Defense, do you wish to redirect?`;
-  }
-
-  // Closing Statements
-  if (phaseName.includes('closing statement - prosecution')) {
-    return `Prosecution, you may proceed with your closing argument.`;
-  }
-
-  if (phaseName.includes('closing statement - defense')) {
-    return `${defenseName}, you may proceed with your closing argument.`;
-  }
-
-  // Fallback
-  return `Counsel, you may proceed.`;
+/** The judge instruction for a phase, in the player's language. */
+export function getJudgeInstructionForPhase(context: JudgeInstructionContext): string {
+  const spec = judgeInstructionSpec(context);
+  return i18n.t(`judgeLines.${spec.key}`, { name: spec.name ? spokenCounselName(spec.name) : '' });
 }
 
 /**

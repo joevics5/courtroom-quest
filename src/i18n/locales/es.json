@@ -1462,5 +1462,23 @@
   },
   "shareCase": {
     "message": "¿Crees que puedes ganar «{{title}}»? Juega como defensa o fiscalía en el tribunal."
+  },
+  "judgeLines": {
+    "opening": "{{name}}, puede proceder con su alegato de apertura.",
+    "callProsecution_first": "Fiscalía, puede llamar a su primer testigo.",
+    "callProsecution_second": "Fiscalía, puede llamar a su segundo testigo.",
+    "callProsecution_third": "Fiscalía, puede llamar a su tercer testigo.",
+    "callProsecution_other": "Fiscalía, puede llamar a su testigo.",
+    "callDefense_first": "Defensa, puede llamar a su primer testigo.",
+    "callDefense_second": "Defensa, puede llamar a su segundo testigo.",
+    "callDefense_third": "Defensa, puede llamar a su tercer testigo.",
+    "callDefense_other": "Defensa, puede llamar a su testigo.",
+    "crossNamed": "{{name}}, puede proceder con el contrainterrogatorio.",
+    "crossProsecution": "Fiscalía, puede proceder con el contrainterrogatorio.",
+    "redirectProsecution": "Fiscalía, ¿desea realizar un interrogatorio redirecto?",
+    "redirectDefense": "Defensa, ¿desea realizar un interrogatorio redirecto?",
+    "closingProsecution": "Fiscalía, puede proceder con su alegato de clausura.",
+    "closingNamed": "{{name}}, puede proceder con su alegato de clausura.",
+    "fallback": "Partes, pueden proceder."
   }
 }

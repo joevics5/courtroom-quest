@@ -1462,5 +1462,23 @@
   },
   "shareCase": {
     "message": "Pensi di poter vincere “{{title}}”? Gioca in tribunale come difesa o come accusa."
+  },
+  "judgeLines": {
+    "opening": "{{name}}, può procedere con la sua esposizione introduttiva.",
+    "callProsecution_first": "Accusa, può chiamare il suo primo testimone.",
+    "callProsecution_second": "Accusa, può chiamare il suo secondo testimone.",
+    "callProsecution_third": "Accusa, può chiamare il suo terzo testimone.",
+    "callProsecution_other": "Accusa, può chiamare il suo testimone.",
+    "callDefense_first": "Difesa, può chiamare il suo primo testimone.",
+    "callDefense_second": "Difesa, può chiamare il suo secondo testimone.",
+    "callDefense_third": "Difesa, può chiamare il suo terzo testimone.",
+    "callDefense_other": "Difesa, può chiamare il suo testimone.",
+    "crossNamed": "{{name}}, può procedere con il controesame.",
+    "crossProsecution": "Accusa, può procedere con il controesame.",
+    "redirectProsecution": "Accusa, desidera procedere con il riesame?",
+    "redirectDefense": "Difesa, desidera procedere con il riesame?",
+    "closingProsecution": "Accusa, può procedere con la discussione finale.",
+    "closingNamed": "{{name}}, può procedere con la discussione finale.",
+    "fallback": "Difensori, potete procedere."
   }
 }
