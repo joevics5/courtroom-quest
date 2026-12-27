@@ -70,7 +70,7 @@ export default function AdminCaseEditor({ caseId, onBack }: AdminCaseEditorProps
   const loadCaseData = async () => {
     try {
       setLoading(true);
-      const caseData = await db.cases.getCaseWithDetails(caseId, { fresh: true });
+      const caseData = await db.cases.getCaseWithDetails(caseId, { fresh: true, raw: true });
 
       if (caseData) {
         setCaseInfo({
@@ -312,7 +312,7 @@ export default function AdminCaseEditor({ caseId, onBack }: AdminCaseEditorProps
 
       // Handle evidence
       const existingEvidenceIds = evidenceItems.filter(e => e.id).map(e => e.id);
-      const allEvidence = await db.evidence.getCaseEvidence(caseId, true);
+      const allEvidence = await db.evidence.getCaseEvidence(caseId, true, { raw: true });
 
       // Delete removed evidence
       for (const evidence of allEvidence) {
@@ -368,7 +368,7 @@ export default function AdminCaseEditor({ caseId, onBack }: AdminCaseEditorProps
 
       // Handle witnesses
       const existingWitnessIds = witnesses.filter(w => w.id).map(w => w.id);
-      const allWitnesses = await db.witnesses.getCaseWitnesses(caseId, { fresh: true });
+      const allWitnesses = await db.witnesses.getCaseWitnesses(caseId, { fresh: true, raw: true });
 
       // Delete removed witnesses
       for (const witness of allWitnesses) {

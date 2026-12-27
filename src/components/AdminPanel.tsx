@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { appAlert, appConfirm } from '../lib/appDialog';
-import { ArrowLeft, Plus, Edit, Trash2, Shield, Sparkles, Eye, EyeOff, ImagePlus } from 'lucide-react';
+import { ArrowLeft, Plus, Edit, Trash2, Shield, Sparkles, Eye, EyeOff, ImagePlus, Languages } from 'lucide-react';
 import { db } from '../lib/database';
 import AdminCaseEditor from './AdminCaseEditor';
 import AdminCaseCreator from './AdminCaseCreator';
+import AdminTranslations from './AdminTranslations';
 import CaseThumb from './CaseThumb';
 import { uploadCaseImage, checkImageFile } from '../lib/caseImages';
 import type { Case, CaseType, Difficulty } from '../types';
@@ -20,6 +21,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
   const [showForm, setShowForm] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [showCreator, setShowCreator] = useState(false);
+  const [showTranslations, setShowTranslations] = useState(false);
   const [creatorCaseId, setCreatorCaseId] = useState<string | undefined>(undefined);
   const [editingCaseId, setEditingCaseId] = useState<string>('');
 
@@ -124,6 +126,10 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
     setShowForm(false);
   };
 
+  if (showTranslations) {
+    return <AdminTranslations onBack={() => setShowTranslations(false)} />;
+  }
+
   if (showCreator) {
     return <AdminCaseCreator key={creatorCaseId ?? 'new'} existingCaseId={creatorCaseId} onBack={() => { setShowCreator(false); setCreatorCaseId(undefined); loadPresetCases(); }} />;
   }
@@ -161,6 +167,13 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           <div className="border-b border-slate-700 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-semibold text-white">Preset Cases</h2>
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button
+              onClick={() => setShowTranslations(true)}
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white rounded-lg transition-colors"
+            >
+              <Languages className="w-4 h-4" />
+              Translations
+            </button>
             <button
               onClick={() => { setCreatorCaseId(undefined); setShowCreator(true); }}
               className="flex flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors"

@@ -113,7 +113,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
       try {
         setLoading(true);
         setLoadError(null);
-        const caseData = await db.cases.getCaseWithDetails(editCaseId, { fresh: true });
+        const caseData = await db.cases.getCaseWithDetails(editCaseId, { fresh: true, raw: true });
         if (cancelled) return;
         if (!caseData) { setLoadError(t('creator.notFound')); return; }
         if (caseData.is_preset || caseData.created_by !== userId) {
@@ -257,7 +257,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
       const keptLabels: string[] = [];
       if (editCaseId) {
         const keep = new Set(cleanEvidence.map((e) => e.id).filter(Boolean));
-        for (const row of await db.evidence.getCaseEvidence(caseId, true)) {
+        for (const row of await db.evidence.getCaseEvidence(caseId, true, { raw: true })) {
           if (keep.has(row.id)) continue;
           try { await db.evidence.deleteEvidence(row.id); } catch {
             notes.push(t('creator.keptEvidence', { title: row.title }));
@@ -282,7 +282,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
       // 4. Witnesses
       if (editCaseId) {
         const keep = new Set(cleanWitnesses.map((w) => w.id).filter(Boolean));
-        for (const row of await db.witnesses.getCaseWitnesses(caseId, { fresh: true })) {
+        for (const row of await db.witnesses.getCaseWitnesses(caseId, { fresh: true, raw: true })) {
           if (keep.has(row.id)) continue;
           try {
             await db.witnesses.deleteWitness(row.id);

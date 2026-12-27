@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { firstImageUrl } from './caseImages';
 import { cached, invalidate, CASE_DATA_TTL_MS } from './dataCache';
+import { getCaseTranslation, localizeCaseDetails, localizeCases, localizeEvidence, localizeWitnesses } from './caseTranslations';
 import type {
   Case,
   Evidence,
@@ -131,9 +132,9 @@ export const db = {
 
   cases: {
     /** Published preset cases. Admin screens pass includeDrafts to also get the hidden ones. */
-    async getPresetCases(opts: { fresh?: boolean; includeDrafts?: boolean } = {}): Promise<Case[]> {
-      const { includeDrafts, ...cacheOpts } = opts;
-      return cached(includeDrafts ? 'cases:preset:all' : 'cases:preset', CASE_DATA_TTL_MS, async () => {
+    async getPresetCases(opts: { fresh?: boolean; includeDrafts?: boolean; raw?: boolean } = {}): Promise<Case[]> {
+      const { includeDrafts, raw, ...cacheOpts } = opts;
+      const list = await cached(includeDrafts ? 'cases:preset:all' : 'cases:preset', CASE_DATA_TTL_MS, async () => {
         const { data, error } = await supabase
           .from('cases')
           .select('*')
@@ -145,6 +146,8 @@ export const db = {
         if (error) throw error;
         return withEvidenceThumbnails((data || []) as Case[]);
       }, cacheOpts);
+      // The admin screens save what they load, so they get the English (includeDrafts or raw). Players get their language.
+      return includeDrafts || raw ? list : localizeCases(list);
     },
 
     /** The Case of the Week, picked by the database (it is the one case free of the Pro lock). Null if it can't be read. */
@@ -210,14 +213,15 @@ export const db = {
       }));
     },
 
-    async getCaseWithDetails(caseId: string, opts: { fresh?: boolean } = {}): Promise<CaseWithDetails | null> {
+    async getCaseWithDetails(caseId: string, opts: { fresh?: boolean; raw?: boolean } = {}): Promise<CaseWithDetails | null> {
+      const { raw, ...fetchOpts } = opts;
       // The case row and its witnesses rarely change, so they are cached; evidence is read live
       // every time because discovering evidence changes it during play.
       const caseData = await cached<Case | null>(`cases:row:${caseId}`, CASE_DATA_TTL_MS, async () => {
         const { data, error } = await supabase.from('cases').select('*').eq('id', caseId).maybeSingle();
         if (error) throw error;
         return (data as any as Case | null) ?? null;
-      }, opts);
+      }, fetchOpts);
       if (!caseData) return null;
 
       const { data: evidence, error: evidenceError } = await supabase
@@ -228,13 +232,14 @@ export const db = {
 
       if (evidenceError) throw evidenceError;
 
-      const witnesses = await db.witnesses.getCaseWitnesses(caseId, opts);
+      const witnesses = await db.witnesses.getCaseWitnesses(caseId, { ...fetchOpts, raw: true });
 
-      return {
+      const details: CaseWithDetails = {
         ...caseData,
         evidence: (evidence || []) as Evidence[],
         witnesses
       };
+      return raw ? details : localizeCaseDetails(details);
     },
 
     async createCase(caseData: Omit<Case, 'id' | 'created_at' | 'updated_at'>): Promise<Case> {
@@ -283,7 +288,7 @@ export const db = {
   },
 
   evidence: {
-    async getCaseEvidence(caseId: string, includeHidden = false): Promise<Evidence[]> {
+    async getCaseEvidence(caseId: string, includeHidden = false, opts: { raw?: boolean } = {}): Promise<Evidence[]> {
       let query = supabase
         .from('evidence')
         .select('*')
@@ -296,7 +301,8 @@ export const db = {
       const { data, error } = await query.order('created_at', { ascending: true });
 
       if (error) throw error;
-      return (data || []) as Evidence[];
+      const list = (data || []) as Evidence[];
+      return opts.raw ? list : localizeEvidence(list, await getCaseTranslation(caseId));
     },
 
     async addEvidence(evidenceData: Omit<Evidence, 'id' | 'created_at'>): Promise<Evidence> {
@@ -334,7 +340,10 @@ export const db = {
         .single();
 
       if (error) throw error;
-      return data as Evidence;
+      // The screens swap this row in for the one they hold, so it must stay in the player's language.
+      const row = data as Evidence;
+      const [localized] = localizeEvidence([row], await getCaseTranslation(row.case_id));
+      return localized;
     },
 
     async deleteEvidence(evidenceId: string): Promise<void> {
@@ -348,8 +357,9 @@ export const db = {
   },
 
   witnesses: {
-    async getCaseWitnesses(caseId: string, opts: { fresh?: boolean } = {}): Promise<Witness[]> {
-      return cached(`witnesses:${caseId}`, CASE_DATA_TTL_MS, async () => {
+    async getCaseWitnesses(caseId: string, opts: { fresh?: boolean; raw?: boolean } = {}): Promise<Witness[]> {
+      const { raw, ...cacheOpts } = opts;
+      const list = await cached(`witnesses:${caseId}`, CASE_DATA_TTL_MS, async () => {
         const { data, error } = await supabase
           .from('witnesses')
           .select('*')
@@ -358,7 +368,8 @@ export const db = {
 
         if (error) throw error;
         return (data || []) as Witness[];
-      }, opts);
+      }, cacheOpts);
+      return raw ? list : localizeWitnesses(list, await getCaseTranslation(caseId));
     },
 
     async addWitness(witnessData: Omit<Witness, 'id' | 'created_at'>): Promise<Witness> {
