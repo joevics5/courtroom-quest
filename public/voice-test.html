@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Voice test (temporary)</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0b0c12; color: #f3f3f3; font: 16px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.note { color: #aab; margin: 4px 0 14px; font-size: 14px; }
+  section { border: 1px solid #2b2d3a; border-radius: 14px; padding: 12px; margin: 14px 0; background: #14161f; }
+  h2 { font-size: 17px; margin: 0 0 8px; color: #ffd43b; }
+  .line { margin: 10px 0 14px; }
+  .label { font-size: 14px; color: #cfd2e0; margin-bottom: 6px; }
+  button { font: inherit; padding: 10px 14px; margin: 0 8px 8px 0; border-radius: 10px; border: 0; background: #ffd43b; color: #111; font-weight: 700; }
+  button.alt { background: #2b2d3a; color: #f3f3f3; }
+  #status, #errors { margin: 10px 0; }
+  #errors { color: #ff9b9b; font-size: 14px; white-space: pre-wrap; }
+  label.gap { display: block; margin: 10px 0 0; font-size: 14px; color: #cfd2e0; }
+  input[type=range] { width: 100%; }
+</style>
+</head>
+<body>
+<h1>Voice test</h1>
+<p class="note">Temporary page. For each sentence, <b>Joined</b> is how the game plays it: a recorded sentence with the name clip slotted in. <b>Whole</b> is the same sentence made in one go, for comparison.</p>
+<label class="gap">Pause between pieces: <b id="gapValue">40</b> ms <input id="gap" type="range" min="0" max="250" value="40"></label>
+<div id="status">Loading… the first visit makes about 60 short clips and takes 20 to 40 seconds.</div>
+<div id="errors"></div>
+<div id="groups"></div>
+<script src="/voice-test.js"></script>
+</body>
+</html>
