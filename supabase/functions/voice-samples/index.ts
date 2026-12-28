@@ -67,7 +67,19 @@ function b64ToBytes(b64: string): Uint8Array {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const BUCKET = "voice";
 
+// Google's reason for a refusal, in plain words, so a setup problem (API not enabled, key restricted, no billing) can be fixed.
+function explain(status: number, e: any): string {
+  const detail = (e?.details ?? []).find((d: any) => d?.reason);
+  const meta = (e?.details ?? []).find((d: any) => d?.metadata)?.metadata ?? {};
+  return [`HTTP ${status}`, e?.status, detail?.reason, e?.message, meta.service ? `service: ${meta.service}` : "", meta.activationUrl ? `enable it here: ${meta.activationUrl}` : "", meta.consumer ? `project: ${meta.consumer}` : ""]
+    .filter(Boolean).join(" | ").slice(0, 600);
+}
+
+// A key or setup problem would fail every clip the same way: stop after the first one instead of repeating it.
+let fatal: string | null = null;
+
 async function clip(admin: ReturnType<typeof createClient>, key: string, lang: string, voice: string, text: string): Promise<{ url?: string; error?: string }> {
+  if (fatal) return { error: "skipped" };
   const path = `samples/${lang}/${voice}/${await sha(text)}.mp3`;
   const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
   try {
@@ -84,7 +96,11 @@ async function clip(admin: ReturnType<typeof createClient>, key: string, lang: s
       signal: AbortSignal.timeout(20_000),
     });
     const data = await res.json();
-    if (!res.ok || !data?.audioContent) return { error: `${voice}: ${data?.error?.message ?? `HTTP ${res.status}`}`.slice(0, 200) };
+    if (!res.ok || !data?.audioContent) {
+      const why = explain(res.status, data?.error);
+      if ([400, 401, 403, 429].includes(res.status) && !/voice|language/i.test(String(data?.error?.message ?? ""))) fatal = why;
+      return { error: `${voice}: ${why}` };
+    }
     const { error } = await admin.storage.from(BUCKET).upload(path, b64ToBytes(data.audioContent), { contentType: "audio/mpeg", upsert: true });
     if (error) return { error: `storage: ${error.message}` };
     return { url };
@@ -113,5 +129,6 @@ Deno.serve(async (req: Request) => {
     }));
     groups.push({ id: g.id, title: g.title, lines });
   }
-  return json({ groups, errors: [...new Set(errors)] });
+  if (fatal) return json({ error: `Google refused the request. ${fatal}` }, 502);
+  return json({ groups, errors: [...new Set(errors)].filter((e) => !e.endsWith("skipped")) });
 });
