@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# The game itself is not meant to be searched. App pages send a noindex header and meta tag,
+# so they are left crawlable on purpose (a robots block would hide the noindex from search engines).
+Sitemap: https://www.courtroomgambit.app/sitemap.xml

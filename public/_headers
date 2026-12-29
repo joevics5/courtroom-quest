@@ -13,3 +13,15 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data: https://assets.mixkit.co https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Search engines may index ONLY these public marketing pages. Everything else
+# (the game, dashboard, guest and signed-in screens, share and case links)
+# keeps the global noindex above. Do not add app routes here.
+# The Worker (worker/robots.ts) enforces the same list on every page it serves, because
+# Cloudflare does not promise that _headers applies to responses that pass through a Worker.
+/play-lawyer-game
+  ! X-Robots-Tag
+/courtroom-simulator
+  ! X-Robots-Tag
+/multiplayer-attorney-game
+  ! X-Robots-Tag

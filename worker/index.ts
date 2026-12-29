@@ -4,10 +4,12 @@
 // visitors to www.courtroomgambit.app (one canonical address for search engines, share links, sign-in and
 // payment returns). A `_redirects` file can't do this because it can't look at the host name.
 //
-// Everything else is passed straight to the static files, so the game behaves exactly as before.
+// Everything else is passed straight to the static files, so the game behaves exactly as before. The one
+// addition: pages get an X-Robots-Tag so only the public marketing pages can be indexed (see robots.ts).
 // Both host names are listed under `routes` in wrangler.jsonc.
 
 import { redirectTarget } from './redirect';
+import { robotsHeaderFor } from './robots';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -18,6 +20,13 @@ export default {
     const target = redirectTarget(new URL(request.url));
     // 308 = permanent, and the request method is kept (a POST stays a POST).
     if (target) return Response.redirect(target, 308);
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    // Only pages (HTML) carry the indexing rule. Scripts, images and redirects pass through untouched.
+    if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
+    const page = new Response(response.body, response);
+    const robots = robotsHeaderFor(new URL(request.url));
+    if (robots) page.headers.set('X-Robots-Tag', robots);
+    else page.headers.delete('X-Robots-Tag');
+    return page;
   }
 };
