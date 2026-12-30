@@ -9,6 +9,9 @@ const ACTION_START = new RegExp(
   'uncomfortabl\\w*|defensive\\w*|tense\\w*|tears?|crying|whispers?|whispering|mutters?|muttering|leans?|leaning|folds?|folding|' +
   'taps?|tapping|rubs?|rubbing|avoids?|avoiding|averts?|averting|eyes?|voice|beat|' +
   // Spanish gestures: (mira hacia otro lado), (suspira), (se encoge de hombros)...
+  // French gestures: (détourne le regard), (soupire), (hausse les épaules)...
+  'd[ée]tourn\\w*|soupir\\w*|hausse\\w*|h[ée]site\\w*|h[ée]sitant|avale\\w*|regard\\w*|hoche\\w*|sourit|souriant|fronce\\w*|rit|riant|tousse\\w*|se racle|chuchot\\w*|' +
+  'murmur\\w*|se (?:penche|tortille|tourne|redresse)|crois\\w*|[ée]vite\\w*|pleur\\w*|nerveu\\w*|d.une voix|[àa] voix|lentement|doucement|silence|' +
   // Portuguese gestures: (olha para o lado), (suspira), (dá de ombros)...
   'olha\\w*|olhando|hesita\\w*|engole|engolindo|d[aá] de ombros|balan[cç]a\\w*|acena\\w*|sorri\\w*|franz\\w*|ri|rindo|pigarre\\w*|sussurr\\w*|' +
   'murmur\\w*|se (?:inclina|mexe|ajeita)|cruza\\w*|desvia\\w*|chora\\w*|nervos\\w*|em voz|com voz|lentamente|baixinho|' +

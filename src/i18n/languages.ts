@@ -78,10 +78,26 @@ export const LANGUAGES: LanguageInfo[] = [
         '"culpado" or "não culpado"; "além de qualquer dúvida razoável"; "ônus da prova"; the jury is the "Conselho de Sentença" and votes in the "sala secreta". ' +
         'Use Brazilian spelling and vocabulary, not European Portuguese. Avoid gendered wording when a person\'s gender is not known.'
     }
+  },
+  {
+    code: 'fr',
+    nativeName: 'Français',
+    englishName: 'French',
+    htmlLang: 'fr',
+    dir: 'ltr',
+    ai: {
+      name: 'French',
+      style:
+        'Write standard French as spoken in courtrooms in France and Francophone Africa, always with \"vous\". ' +
+        'Address the presiding judge as \"Monsieur le Président\" or \"Madame la Présidente\" when the gender is known, otherwise \"la Cour\" (\"Plaise à la Cour\"); never \"Votre Honneur\". ' +
+        'Use these terms: \"Objection\" and the judge rules \"Objection retenue\" (sustained) or \"Objection rejetée\" (overruled); ' +
+        'interrogatoire principal; contre-interrogatoire; interrogatoire supplémentaire; exposé introductif; réquisitoire (prosecution closing); plaidoirie (defense closing); ' +
+        'l\'accusation / le ministère public; la défense; l\'accusé / l\'accusée; question suggestive; ouï-dire; pièce; verdict \"coupable\" or \"non coupable\"; ' +
+        '\"au-delà de tout doute raisonnable\"; \"la charge de la preuve\". Avoid gendered wording when a person\'s gender is not known.'
+    }
   }
-  // Next: French, then Arabic (right-to-left, needs a non-Latin heading font).
+  // Next: Arabic (right-to-left, needs a non-Latin heading font).
   // { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', htmlLang: 'ar', dir: 'rtl' },
-  // { code: 'fr', nativeName: 'Français', englishName: 'French', htmlLang: 'fr', dir: 'ltr' },
   // { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', htmlLang: 'hi', dir: 'ltr' },
   // { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', htmlLang: 'id', dir: 'ltr' },
   // { code: 'de', nativeName: 'Deutsch', englishName: 'German', htmlLang: 'de', dir: 'ltr' },

@@ -11,7 +11,7 @@
  * custom-case editors ask for the raw English (`raw: true`), because they save what they load.
  */
 import { supabase } from './supabase';
-import { currentLocale } from '../i18n';
+import i18n from '../i18n';
 import { CASE_DATA_TTL_MS } from './dataCache';
 import type { Case, Evidence, Witness } from '../types';
 
@@ -69,7 +69,8 @@ const lists = new Map<string, { at: number; texts: Map<string, CaseText> }>();
 
 /** The language the player reads, or null for English (nothing to translate). */
 export function targetLanguage(): string | null {
-  const lang = currentLocale();
+  // The language code ('es', 'pt'), which is what translations are saved under, not the locale ('es-419', 'pt-BR').
+  const lang = i18n.resolvedLanguage || i18n.language;
   return lang && lang.toLowerCase() !== 'en' ? lang : null;
 }
 

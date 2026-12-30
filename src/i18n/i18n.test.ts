@@ -3,6 +3,7 @@ import en from './locales/en.json';
 import es from './locales/es.json';
 import itLocale from './locales/it.json';
 import ptLocale from './locales/pt.json';
+import frLocale from './locales/fr.json';
 import i18n, { setLanguage } from './index';
 import { LANGUAGES, matchBrowserLanguage, detectLanguage, LANGUAGE_STORAGE_KEY, aiLanguageInstruction } from './languages';
 
@@ -23,16 +24,17 @@ const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}|<\/?\w+>/g) ?? [
 
 describe('language registry', () => {
   it('only has fully set-up languages enabled', () => {
-    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it', 'pt']);
+    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it', 'pt', 'fr']);
   });
 
   it('matches browser tags to enabled languages', () => {
     expect(matchBrowserLanguage(['es-MX', 'en'])).toBe('es');
     expect(matchBrowserLanguage(['es-AR'])).toBe('es');
-    expect(matchBrowserLanguage(['fr-FR', 'es-CO'])).toBe('es');
+    expect(matchBrowserLanguage(['de-DE', 'es-CO'])).toBe('es');
+    expect(matchBrowserLanguage(['fr-CI'])).toBe('fr');
     expect(matchBrowserLanguage(['it-IT', 'en'])).toBe('it');
     expect(matchBrowserLanguage(['it-CH'])).toBe('it');
-    expect(matchBrowserLanguage(['fr-FR', 'ja'])).toBeNull();
+    expect(matchBrowserLanguage(['de-DE', 'ja'])).toBeNull();
   });
 
   describe('detectLanguage', () => {
@@ -140,6 +142,29 @@ describe('Portuguese locale', () => {
     expect(i18n.t('settings.title')).toBe('CONFIGURAÇÕES');
     expect(document.documentElement.lang).toBe('pt-BR');
     await setLanguage('en');
+  });
+});
+
+describe('French locale', () => {
+  const enFlat = flatten(en as Tree);
+  const frFlat = flatten(frLocale as Tree);
+
+  it('has the same keys, placeholders and no empty strings', () => {
+    expect(Object.keys(frFlat).sort()).toEqual(Object.keys(enFlat).sort());
+    for (const key of Object.keys(enFlat)) {
+      expect(frFlat[key].trim(), key).not.toBe('');
+      if (key.startsWith('preview.briefing')) continue;
+      expect(placeholders(frFlat[key]), key).toEqual(placeholders(enFlat[key]));
+    }
+    expect(placeholders(frFlat['preview.briefingDefense'])).toEqual(['{{defendant}}', '{{title}}']);
+  });
+
+  it('uses French courtroom terms', () => {
+    expect(frFlat['court.rulingSustained']).toMatch(/^Objection retenue/);
+    expect(frFlat['court.rulingOverruled']).toMatch(/^Objection rejetée/);
+    expect(frFlat['phaseNames.cross']).toBe('Contre-interrogatoire');
+    expect(frFlat['court.openProsecution']).toContain('Plaise à la Cour');
+    expect(Object.values(frFlat).join(' ')).not.toMatch(/Votre Honneur|Sustained|Overruled/);
   });
 });
 

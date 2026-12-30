@@ -1261,7 +1261,9 @@ function parseObjectionRuling(text: string): ObjectionRuling {
   const spanishSustained = !spanishOverruled && /ha lugar|se admite|se acepta/.test(lowerText);
   // Portuguese: "indeferido" contains "deferido", so overruled is checked first.
   const portugueseSustained = !/indeferid|indefiro/.test(lowerText) && /protesto (deferido|aceito)|\bdefiro\b/.test(lowerText);
+  const frenchSustained = !/rejet/.test(lowerText) && /objection (est )?(retenue|accept[ée]e)/.test(lowerText);
   const isSustained = lowerText.includes('sustained') ||
+                      frenchSustained ||
                       portugueseSustained ||
                       lowerText.includes('granted') ||
                       lowerText.includes('objection is valid') ||

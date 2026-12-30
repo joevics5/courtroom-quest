@@ -7,7 +7,8 @@ import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, detectLanguage, getLanguage, is
 const LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
   es: () => import('./locales/es.json'),
   it: () => import('./locales/it.json'),
-  pt: () => import('./locales/pt.json')
+  pt: () => import('./locales/pt.json'),
+  fr: () => import('./locales/fr.json')
 };
 
 function applyDocumentLanguage(code: string) {

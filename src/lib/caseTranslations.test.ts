@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let locale = 'it';
-vi.mock('../i18n', () => ({ currentLocale: () => locale }));
+vi.mock('../i18n', () => ({ default: { get language() { return locale; } } }));
 
 const rows: Record<string, any> = {};
 let queries = 0;
