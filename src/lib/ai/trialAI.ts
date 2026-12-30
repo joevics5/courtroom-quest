@@ -1259,7 +1259,10 @@ function parseObjectionRuling(text: string): ObjectionRuling {
   // "No ha lugar" (Spanish) means overruled, and it contains "ha lugar", so check it first.
   const spanishOverruled = /no ha lugar|desestim|se rechaza/.test(lowerText);
   const spanishSustained = !spanishOverruled && /ha lugar|se admite|se acepta/.test(lowerText);
+  // Portuguese: "indeferido" contains "deferido", so overruled is checked first.
+  const portugueseSustained = !/indeferid|indefiro/.test(lowerText) && /protesto (deferido|aceito)|\bdefiro\b/.test(lowerText);
   const isSustained = lowerText.includes('sustained') ||
+                      portugueseSustained ||
                       lowerText.includes('granted') ||
                       lowerText.includes('objection is valid') ||
                       spanishSustained;

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import en from './locales/en.json';
 import es from './locales/es.json';
 import itLocale from './locales/it.json';
+import ptLocale from './locales/pt.json';
 import i18n, { setLanguage } from './index';
 import { LANGUAGES, matchBrowserLanguage, detectLanguage, LANGUAGE_STORAGE_KEY, aiLanguageInstruction } from './languages';
 
@@ -22,7 +23,7 @@ const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}|<\/?\w+>/g) ?? [
 
 describe('language registry', () => {
   it('only has fully set-up languages enabled', () => {
-    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it']);
+    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it', 'pt']);
   });
 
   it('matches browser tags to enabled languages', () => {
@@ -107,6 +108,38 @@ describe('locale files', () => {
     expect(itFlat['phaseNames.redirect']).toBe('Riesame');
     expect(itFlat['court.openProsecution']).toContain('Presidente');
     expect(itFlat['court.openProsecution']).toContain('al di là di ogni ragionevole dubbio');
+  });
+});
+
+describe('Portuguese locale', () => {
+  const enFlat = flatten(en as Tree);
+  const ptFlat = flatten(ptLocale as Tree);
+
+  it('has the same keys, placeholders and no empty strings', () => {
+    expect(Object.keys(ptFlat).sort()).toEqual(Object.keys(enFlat).sort());
+    for (const key of Object.keys(enFlat)) {
+      expect(ptFlat[key].trim(), key).not.toBe('');
+      if (key.startsWith('preview.briefing')) continue;
+      expect(placeholders(ptFlat[key]), key).toEqual(placeholders(enFlat[key]));
+    }
+    expect(placeholders(ptFlat['preview.briefingDefense'])).toEqual(['{{defendant}}', '{{title}}']);
+  });
+
+  it('uses Brazilian courtroom terms', () => {
+    expect(ptFlat['objection.title']).toBe('PROTESTO!');
+    expect(ptFlat['court.rulingSustained']).toMatch(/^Protesto deferido/);
+    expect(ptFlat['court.rulingOverruled']).toMatch(/^Protesto indeferido/);
+    expect(ptFlat['phaseNames.cross']).toBe('Exame cruzado');
+    expect(ptFlat['court.openProsecution']).toContain('Excelência');
+  });
+
+  it('loads and matches Brazilian and European browser tags', async () => {
+    expect(matchBrowserLanguage(['pt-BR'])).toBe('pt');
+    expect(matchBrowserLanguage(['pt-PT'])).toBe('pt');
+    await setLanguage('pt');
+    expect(i18n.t('settings.title')).toBe('CONFIGURAÇÕES');
+    expect(document.documentElement.lang).toBe('pt-BR');
+    await setLanguage('en');
   });
 });
 

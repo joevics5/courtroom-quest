@@ -9,6 +9,9 @@ const ACTION_START = new RegExp(
   'uncomfortabl\\w*|defensive\\w*|tense\\w*|tears?|crying|whispers?|whispering|mutters?|muttering|leans?|leaning|folds?|folding|' +
   'taps?|tapping|rubs?|rubbing|avoids?|avoiding|averts?|averting|eyes?|voice|beat|' +
   // Spanish gestures: (mira hacia otro lado), (suspira), (se encoge de hombros)...
+  // Portuguese gestures: (olha para o lado), (suspira), (dá de ombros)...
+  'olha\\w*|olhando|hesita\\w*|engole|engolindo|d[aá] de ombros|balan[cç]a\\w*|acena\\w*|sorri\\w*|franz\\w*|ri|rindo|pigarre\\w*|sussurr\\w*|' +
+  'murmur\\w*|se (?:inclina|mexe|ajeita)|cruza\\w*|desvia\\w*|chora\\w*|nervos\\w*|em voz|com voz|lentamente|baixinho|' +
   'mira\\w*|suspira\\w*|duda\\w*|titubea\\w*|traga\\w*|pausa\\w*|silencio|baja\\w*|aparta\\w*|niega\\w*|asiente|asintiendo|sonr[ií]e\\w*|' +
   'frunce|fruncien\\w*|r[ií]e|riendo|tose|tosiendo|carraspea\\w*|susurra\\w*|murmura\\w*|se (?:inclina|encoge|remueve|mueve|toca|frota|queda|cruza|aclara)|' +
   'cruza\\w*|evita\\w*|llora\\w*|nervios\\w*|tenso|tensa|en voz|con voz|lentamente|suavemente)\\b', 'i'

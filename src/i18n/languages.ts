@@ -60,11 +60,28 @@ export const LANGUAGES: LanguageInfo[] = [
         '"al di là di ogni ragionevole dubbio"; "onere della prova"; the judge or jury retires to the "camera di consiglio". ' +
         'Avoid gendered wording when a person\'s gender is not known.'
     }
+  },
+  {
+    code: 'pt',
+    nativeName: 'Português (Brasil)',
+    englishName: 'Portuguese (Brazil)',
+    htmlLang: 'pt-BR',
+    dir: 'ltr',
+    ai: {
+      name: 'Brazilian Portuguese',
+      style:
+        'Write the way people speak in a Brazilian courtroom (Tribunal do Júri and criminal hearings). ' +
+        'Address the judge as "Excelência" or "Vossa Excelência" and use "o senhor" / "a senhora" in court, never "Meritíssimo Juiz" in every line. ' +
+        'Use these terms: protesto (objection); the judge rules "Protesto deferido" (sustained) or "Protesto indeferido" (overruled); ' +
+        'exame direto; exame cruzado; reinquirição; exposição inicial (opening statement); alegações finais (closing); ' +
+        'Ministério Público or Acusação (prosecution); Defesa; o réu / a ré; pergunta indutiva; testemunho de "ouvir dizer"; prova; veredito; ' +
+        '"culpado" or "não culpado"; "além de qualquer dúvida razoável"; "ônus da prova"; the jury is the "Conselho de Sentença" and votes in the "sala secreta". ' +
+        'Use Brazilian spelling and vocabulary, not European Portuguese. Avoid gendered wording when a person\'s gender is not known.'
+    }
   }
-  // Next: Arabic (right-to-left, needs a non-Latin heading font).
+  // Next: French, then Arabic (right-to-left, needs a non-Latin heading font).
   // { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', htmlLang: 'ar', dir: 'rtl' },
   // { code: 'fr', nativeName: 'Français', englishName: 'French', htmlLang: 'fr', dir: 'ltr' },
-  // { code: 'pt', nativeName: 'Português (Brasil)', englishName: 'Portuguese', htmlLang: 'pt-BR', dir: 'ltr' },
   // { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', htmlLang: 'hi', dir: 'ltr' },
   // { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', htmlLang: 'id', dir: 'ltr' },
   // { code: 'de', nativeName: 'Deutsch', englishName: 'German', htmlLang: 'de', dir: 'ltr' },
