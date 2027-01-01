@@ -5,9 +5,10 @@ import { componentTagger } from "lovable-tagger";
 
 // Absolute URL of the live site, used for share-preview tags (og:image must be absolute).
 // Set VITE_SITE_URL, or let Vercel's VERCEL_PROJECT_PRODUCTION_URL fill it in automatically.
+// Without either (the Cloudflare build), it falls back to the live address so og:url and og:image stay absolute.
 const siteUrl = (
   process.env.VITE_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://www.courtroomgambit.app")
 ).replace(/\/$/, "");
 
 const siteUrlPlugin = () => ({

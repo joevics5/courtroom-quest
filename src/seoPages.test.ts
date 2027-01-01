@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 
-// Only these static marketing pages may be indexed. Everything else must stay noindex.
+// Only the home page and these static marketing pages may be indexed. Everything else must stay noindex.
 const PUBLIC_PAGES = ['play-lawyer-game', 'courtroom-simulator', 'multiplayer-attorney-game'];
 const read = (p: string) => readFileSync(p, 'utf8');
 
@@ -13,13 +13,13 @@ describe('search indexing rules', () => {
   it('keeps the global noindex header and detaches it only for the public pages', () => {
     const headers = read('public/_headers');
     expect(headers).toMatch(/\/\*\n(?:  .+\n)*  X-Robots-Tag: noindex, nofollow/);
-    const detached = [...headers.matchAll(/^(\/[^\n]+)\n  ! X-Robots-Tag/gm)].map((m) => m[1]);
-    expect(detached.sort()).toEqual(PUBLIC_PAGES.map((p) => `/${p}`).sort());
+    const detached = [...headers.matchAll(/^(\/[^\n]*)\n  ! X-Robots-Tag/gm)].map((m) => m[1]);
+    expect(detached.sort()).toEqual(['/', ...PUBLIC_PAGES.map((p) => `/${p}`)].sort());
   });
 
-  it('lists only the public pages in the sitemap', () => {
+  it('lists only the home page and the public pages in the sitemap', () => {
     const locs = [...read('public/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs.sort()).toEqual(PUBLIC_PAGES.map((p) => `https://www.courtroomgambit.app/${p}`).sort());
+    expect(locs.sort()).toEqual(['https://www.courtroomgambit.app/', ...PUBLIC_PAGES.map((p) => `https://www.courtroomgambit.app/${p}`)].sort());
   });
 
   it.each(PUBLIC_PAGES)('%s is a complete, indexable static page', (slug) => {
