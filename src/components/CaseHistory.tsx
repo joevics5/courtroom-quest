@@ -87,7 +87,7 @@ export default function CaseHistory({ userId, onBack, onOpen }: CaseHistoryProps
       )}
 
       {entries && entries.length > 0 && shown.length === 0 && (
-        <p className="text-white/60 text-center py-6">No {filter} cases yet.</p>
+        <p className="text-white/60 text-center py-6">{t('extra.nothingFiltered')}</p>
       )}
 
       <ul className="space-y-3">

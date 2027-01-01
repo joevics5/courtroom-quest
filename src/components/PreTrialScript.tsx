@@ -528,7 +528,7 @@ export default function PreTrialScript({ caseTitle, userName, judgeName: judgeNa
                   aria-label={t('pretrial.skip')}
                   className="rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs text-white/85"
                 >
-                  Next ›
+                  {t('extra.next')} ›
                 </button>
               )}
             </div>
@@ -581,7 +581,7 @@ export default function PreTrialScript({ caseTitle, userName, judgeName: judgeNa
             )}
 
             {awaitingPlea && (
-              <p className="text-center text-white/70 text-sm" aria-live="polite">Waiting for {opponentName} to enter the plea…</p>
+              <p className="text-center text-white/70 text-sm" aria-live="polite">{t('extra.waitingPlea', { name: opponentName })}</p>
             )}
 
             {pleaPrompt && (

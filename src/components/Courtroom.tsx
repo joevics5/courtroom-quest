@@ -2885,7 +2885,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                 {appealSplit.earlier.length > 0 && (
                   <details className="group rounded-xl border border-white/15 bg-black/30">
                     <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-white/80">
-                      <span>Earlier trial transcript ({appealSplit.earlier.length} lines)</span>
+                      <span>{t('extra.earlierTranscript', { n: appealSplit.earlier.length })}</span>
                       <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="space-y-3 p-3 pt-1">
@@ -2903,7 +2903,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                 )}
                 {appealSplit.marker && (
                   <div className="rounded-xl border border-[#FFD43B]/50 bg-[#FFD43B]/10 px-3 py-2 text-center font-game text-lg tracking-wide text-[#FFD43B]">
-                    Appeal in session{appealSplit.marker.metadata?.appeal_round ? ` (appeal ${appealSplit.marker.metadata.appeal_round})` : ''}
+                    {t('extra.appealSession')}{appealSplit.marker.metadata?.appeal_round ? ` ${t('extra.appealRound', { n: appealSplit.marker.metadata.appeal_round })}` : ''}
                   </div>
                 )}
                 {appealSplit.current.map((event) => (
@@ -3242,22 +3242,22 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
               )}
               {!isWitnessPhase(phase) && (
                 <p className="text-center py-2 text-white/55 text-sm">
-                  Witness calling is only available during witness examination phases.
+                  {t('extra.witnessPhaseOnly')}
                 </p>
               )}
               {turnState?.current_witness_id !== null && (
                 <p className="text-center py-2 text-white/55 text-sm">
-                  A witness is currently being examined. Rest first to call a new witness.
+                  {t('extra.witnessBusy')}
                 </p>
               )}
               {isWitnessPhase(phase) && turnState?.current_phase_type !== 'direct' && (
                 <p className="text-center py-2 text-white/55 text-sm">
-                  Witnesses can only be called during direct examination, not during cross-examination or redirect.
+                  {t('extra.witnessDirectOnly')}
                 </p>
               )}
               {!isPlayerTurn && (
                 <p className="text-center py-2 text-white/55 text-sm">
-                  It isn't your turn to call a witness right now.
+                  {t('extra.notTurnWitness')}
                 </p>
               )}
             </div>
@@ -3266,7 +3266,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
           {activeModalTab === 'evidence' && (
             <div className="space-y-3">
               {evidence.filter(e => !turnState?.evidence_submitted.includes(e.id)).length === 0 ? (
-                <p className="text-white/60 text-center py-8">All evidence has been submitted.</p>
+                <p className="text-white/60 text-center py-8">{t('extra.allEvidence')}</p>
               ) : (
                 evidence.filter(e => !turnState?.evidence_submitted.includes(e.id)).map((item) => (
                   <div key={item.id} className="flex items-stretch gap-2">
@@ -3290,7 +3290,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
               )}
               {!isPlayerTurn && evidence.filter(e => !turnState?.evidence_submitted.includes(e.id)).length > 0 && (
                 <p className="text-center py-2 text-white/55 text-sm">
-                  It isn't your turn to submit evidence right now.
+                  {t('extra.notTurnEvidence')}
                 </p>
               )}
             </div>

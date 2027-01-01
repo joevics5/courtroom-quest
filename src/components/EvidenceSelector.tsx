@@ -56,7 +56,7 @@ export default function EvidenceSelector({
                 {item.description && (
                   <div className="text-sm text-white/60 mt-1 line-clamp-2">{item.description}</div>
                 )}
-                <div className="text-xs text-white/40 mt-2 capitalize">Type: {item.evidence_type}</div>
+                <div className="text-xs text-white/40 mt-2 capitalize">{t('extra.type', { type: t(`evidenceTypes.${item.evidence_type}`, { defaultValue: item.evidence_type }) })}</div>
               </div>
             </button>
             {caseFile && <EyeButton label={t('casefile.viewItem', { name: item.title })} onClick={() => setTarget({ kind: 'evidence', item })} />}

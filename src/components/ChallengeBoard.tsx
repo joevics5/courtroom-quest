@@ -383,7 +383,7 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                   <Loader2 className="w-5 h-5 text-[#FFD43B] animate-spin shrink-0" />
                   <div className="min-w-0">
                     <p className="text-white font-semibold text-sm truncate">
-                      Waiting for an opponent — {waiting.case_title}
+                      {t('extra.waitingOpponent', { title: waiting.case_title })}
                     </p>
                     <p className="text-white/50 text-xs">
                       {t('cb.waitingRole', { role: roleLower(waiting.creator_role) })}
@@ -410,9 +410,9 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
                     <p className="text-white font-semibold text-sm truncate flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-[#FFD43B] shrink-0" /> Private — {waiting.case_title || 'Case'}
+                      <Lock className="w-3.5 h-3.5 text-[#FFD43B] shrink-0" /> {t('extra.privateCase', { title: waiting.case_title || t('extra.case') })}
                     </p>
-                    <p className="text-white/50 text-xs">You're playing {waiting.creator_role}. Only someone with this link can accept it.</p>
+                    <p className="text-white/50 text-xs">{t('extra.privateNote', { role: t(`roles.${waiting.creator_role}`) })}</p>
                   </div>
                   <button
                     onClick={() => handleCancel(waiting.id)}
@@ -455,13 +455,9 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                   return (
                     <div key={challenge.id} className={`${CARD} flex items-center justify-between gap-3`}>
                       <div className="min-w-0">
-                        <p className="text-white font-semibold text-sm truncate">{challenge.case_title || 'Case'}</p>
+                        <p className="text-white font-semibold text-sm truncate">{challenge.case_title || t('extra.case')}</p>
                         <p className="text-white/50 text-xs flex items-center gap-1 mt-1">
-                          Creator is playing {challenge.creator_role === 'defense'
-                            ? <span className="inline-flex items-center gap-1 text-blue-400"><Shield className="w-3 h-3" /> {t('roles.defense')}</span>
-                            : <span className="inline-flex items-center gap-1 text-red-400"><Gavel className="w-3 h-3" /> {t('roles.prosecution')}</span>
-                          }
-                          — you'd play {opponentRole}
+                          {t('extra.creatorSide', { role: t(`roles.${challenge.creator_role}`) })} · {t('extra.yourSide', { role: t(`roles.${opponentRole}`) })}
                         </p>
                       </div>
                       <button
@@ -499,12 +495,9 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                     return (
                       <div key={invite.id} className={`${CARD} !border-[#F2B705]/60 flex items-center justify-between gap-3`}>
                         <div className="min-w-0">
-                          <p className="text-white font-semibold text-sm truncate">{invite.case_title || 'Case'}</p>
+                          <p className="text-white font-semibold text-sm truncate">{invite.case_title || t('extra.case')}</p>
                           <p className="text-white/50 text-xs mt-1">
-                            You'd play {myRole === 'defense'
-                              ? <span className="inline-flex items-center gap-1 text-blue-400"><Shield className="w-3 h-3" /> {t('roles.defense')}</span>
-                              : <span className="inline-flex items-center gap-1 text-red-400"><Gavel className="w-3 h-3" /> {t('roles.prosecution')}</span>
-                            }
+                            {t('extra.yourSide', { role: t(`roles.${myRole}`) })}
                           </p>
                         </div>
                         <div className="flex gap-2 shrink-0">
@@ -573,8 +566,8 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                     <div key={ch.id} className={`${CARD}`}>
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="min-w-0">
-                          <p className="text-white font-semibold text-sm truncate">{ch.case_title || 'Case'}</p>
-                          <p className="text-white/50 text-xs mt-1">You're playing {ch.creator_role}. Starts when your friend opens the link and accepts.</p>
+                          <p className="text-white font-semibold text-sm truncate">{ch.case_title || t('extra.case')}</p>
+                          <p className="text-white/50 text-xs mt-1">{t('extra.friendNote', { role: t(`roles.${ch.creator_role}`) })}</p>
                         </div>
                         <button
                           onClick={() => handleCancel(ch.id)}
@@ -615,9 +608,9 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
                 {pendingSentInvites.map((invite) => (
                   <div key={invite.id} className={`${CARD} flex items-center justify-between gap-3`}>
                     <div className="min-w-0">
-                      <p className="text-white font-semibold text-sm truncate">{invite.case_title || 'Case'}</p>
+                      <p className="text-white font-semibold text-sm truncate">{invite.case_title || t('extra.case')}</p>
                       <p className="text-white/50 text-xs mt-1">
-                        Waiting on {invite.invitee_email} — you're playing {invite.inviter_role}
+                        {t('extra.waitingEmail', { email: invite.invitee_email, role: t(`roles.${invite.inviter_role}`) })}
                       </p>
                     </div>
                     <button
@@ -758,9 +751,7 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
             <button
               onClick={() => setCreatedPrivate(null)}
               className="w-full px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold transition-colors"
-            >
-              Done
-            </button>
+            >{t('extra.done')}</button>
           </div>
         </div>
       )}

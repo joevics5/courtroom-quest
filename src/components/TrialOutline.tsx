@@ -122,7 +122,7 @@ export default function TrialOutline({
                 instructionStatus === 'current' ? 'text-purple-300' :
                 'text-white/25'
               }`}>
-                x. Judge Instructions
+                {t('extra.judgeInstructions')}
               </span>
             </div>
           </div>

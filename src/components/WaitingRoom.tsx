@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import HeroBackground from './HeroBackground';
 
@@ -9,13 +10,14 @@ interface Props {
 
 /** Shown to the player who is waiting while the other one does their part; it moves on by itself. */
 export default function WaitingRoom({ title, message, onBack }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="relative min-h-[100dvh] bg-[#0b0d14] flex items-center justify-center px-6">
       <HeroBackground overlay="from-black/85 via-black/80 to-black/90" />
       {onBack && (
         <button
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t('extra.back')}
           className="absolute z-10 start-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/55 border border-white/15 text-white"
           style={{ top: 'max(env(safe-area-inset-top), 12px)' }}
         >

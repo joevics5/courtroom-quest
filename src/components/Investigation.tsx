@@ -454,7 +454,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                   )}
                   {shownDefendant && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-white/85">
-                      <User className="w-3.5 h-3.5" /> Defendant: {shownDefendant}
+                      <User className="w-3.5 h-3.5" /> {t('extra.defendant', { name: shownDefendant })}
                     </span>
                   )}
                 </div>
@@ -569,7 +569,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
           </p>
           {liveReady?.opponentReady && !liveReady.iAmReady && (
             <p role="status" className="mb-2 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-4 py-1.5 text-center text-sm font-bold text-emerald-300">
-              {liveReady.opponentName} is ready for trial. Proceed to trial.
+              {t('extra.opponentReady', { name: liveReady.opponentName })}
             </p>
           )}
           {liveReady?.iAmReady && !liveReady.opponentReady ? (
@@ -577,7 +577,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
               disabled
               className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#FFD43B] text-black font-game text-2xl py-3 border-b-[6px] border-[#B8860B] opacity-60 grayscale"
             >
-              WAITING FOR {liveReady.opponentName.toUpperCase()}…
+              {t('extra.waitingFor', { name: liveReady.opponentName.toUpperCase() })}
             </button>
           ) : (
           <button

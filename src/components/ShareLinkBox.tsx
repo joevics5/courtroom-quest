@@ -74,8 +74,7 @@ export default function ShareLinkBox({ link, shareText, className = '' }: Props)
             onClick={share}
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold rounded-xl transition-colors"
           >
-            <Share2 className="w-4 h-4" />
-            Share
+            <Share2 className="w-4 h-4" /> {t('extra.share')}
           </button>
         )}
       </div>

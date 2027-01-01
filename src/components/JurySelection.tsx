@@ -266,7 +266,7 @@ export default function JurySelection({ sessionId, maxJurors, onComplete, onBack
             )}
             <div className="min-w-0">
               <h1 className="logo-gold font-game text-4xl leading-none">{t('jury.title')}</h1>
-              <p className="text-white/60 text-xs mt-1">Each side picks {perSide} jurors.</p>
+              <p className="text-white/60 text-xs mt-1">{t('extra.eachPicks', { n: perSide })}</p>
             </div>
           </header>
 
@@ -310,9 +310,7 @@ export default function JurySelection({ sessionId, maxJurors, onComplete, onBack
                   onClick={() => handleSelectJuror(juror)}
                   disabled={!canPick}
                   className="flex-none rounded-xl bg-[#FFD43B] text-black font-game text-xl px-4 py-1.5 border-b-4 border-[#B8860B] active:translate-y-0.5 active:border-b-2 transition-all disabled:opacity-35 disabled:grayscale"
-                >
-                  PICK
-                </button>
+                >{t('extra.pick')}</button>
               </div>
               {juror.background && <p className="mt-2 text-sm text-white/65 leading-snug line-clamp-2">{juror.background}</p>}
               {describeJurorTraits(juror.personality_traits).length > 0 && (

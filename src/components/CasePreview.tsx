@@ -199,7 +199,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
             >
               <span className="flex items-center gap-2">
                 <Scale className="w-4 h-4" />
-                Prosecution&apos;s requested relief
+                {t('extra.relief')}
               </span>
               {chargesExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -241,7 +241,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
             <div>
               <p className="text-white/50 text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5">
                 <FileStack className="w-3.5 h-3.5" />
-                Evidence ({evidence.length})
+                {t('extra.evidenceCount', { n: evidence.length })}
               </p>
               {evidence.length > 0 ? (
                 <div className="space-y-1.5">
@@ -282,7 +282,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
             <div>
               <p className="text-white/50 text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
-                Witnesses ({witnesses.length})
+                {t('extra.witnessCount', { n: witnesses.length })}
               </p>
               {witnesses.length > 0 ? (
                 <div className="space-y-1.5">

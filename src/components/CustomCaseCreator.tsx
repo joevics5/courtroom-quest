@@ -594,7 +594,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
                 witnesses.map((witness, index) => (
                   <div key={witness.uid} className={cardCls}>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-medium text-blue-400">Witness {index + 1}</span>
+                      <span className="text-sm font-medium text-blue-400">{t('extra.witnessN', { n: index + 1 })}</span>
                       <button onClick={() => removeWitness(witness.uid)} aria-label={t('creator.removeWitness')} className="text-red-400 hover:text-red-300">
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -624,7 +624,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
                               onClick={() => removeWitnessPhoto(witness.uid)}
                               className="flex items-center gap-1 px-3 py-2 text-white/70 hover:text-white text-sm"
                             >
-                              <X className="w-4 h-4" /> Remove
+                              <X className="w-3 h-3" /> {t('extra.remove')}
                             </button>
                           )}
                         </div>

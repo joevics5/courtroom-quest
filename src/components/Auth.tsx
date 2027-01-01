@@ -115,9 +115,7 @@ export default function Auth({ onBack, initialSignUp = false, upgrade = false, o
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block font-game text-xl text-white leading-none mb-2">
-              EMAIL
-            </label>
+            <label htmlFor="email" className="block font-game text-xl text-white leading-none mb-2">{t('extra.email')}</label>
             <input
               id="email"
               type="email"
@@ -132,9 +130,7 @@ export default function Auth({ onBack, initialSignUp = false, upgrade = false, o
           </div>
 
           <div>
-            <label htmlFor="password" className="block font-game text-xl text-white leading-none mb-2">
-              PASSWORD
-            </label>
+            <label htmlFor="password" className="block font-game text-xl text-white leading-none mb-2">{t('extra.password')}</label>
             <div className="relative">
               <input
                 id="password"

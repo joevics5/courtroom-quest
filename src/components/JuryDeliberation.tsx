@@ -156,7 +156,7 @@ export default function JuryDeliberation({ state, onContinue, judge }: { state: 
                       : 'bg-white/[0.06] border-white/15 ' + (voting ? 'animate-pulse' : '')
                   }`}
                 >
-                  <div className="text-[10px] text-white/45">Juror {i + 1}</div>
+                  <div className="text-[10px] text-white/45">{t('extra.jurorN', { n: i + 1 })}</div>
                   <div className="flex justify-center my-1">
                     <JurorAvatar
                       seed={j.id}

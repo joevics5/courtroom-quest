@@ -91,7 +91,7 @@ export default function TranscriptViewer({ events, caseTitle, onClose }: Transcr
       </div>
 
       <div className="flex items-center justify-between gap-3 text-sm text-white/55 border-t border-white/10 pt-4">
-        <span>Total entries: {events.length}</span>
+        <span>{t('extra.totalEntries', { n: events.length })}</span>
         <button onClick={onClose} className={gameButton('ghost', 'sm')}>{t('common.close')}</button>
       </div>
     </ModalSheet>
