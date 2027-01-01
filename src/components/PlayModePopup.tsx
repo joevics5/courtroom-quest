@@ -34,10 +34,10 @@ export default function PlayModePopup({ onSelect, onClose, showMyGames = false, 
         className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#14161f] border border-white/10 p-5 pb-7"
         onClick={e => e.stopPropagation()}
       >
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 right-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 text-white touch-manipulation">
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 end-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 text-white touch-manipulation">
           <X className="w-5 h-5" />
         </button>
-        <h2 className="logo-gold font-game text-4xl leading-none mb-5 pr-10">{t('playMode.heading')}</h2>
+        <h2 className="logo-gold font-game text-4xl leading-none mb-5 pe-10">{t('playMode.heading')}</h2>
 
         <div className="space-y-4">
           <PathTile

@@ -16,7 +16,7 @@ export default function WaitingRoom({ title, message, onBack }: Props) {
         <button
           onClick={onBack}
           aria-label="Back"
-          className="absolute z-10 left-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/55 border border-white/15 text-white"
+          className="absolute z-10 start-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/55 border border-white/15 text-white"
           style={{ top: 'max(env(safe-area-inset-top), 12px)' }}
         >
           <ArrowLeft className="w-5 h-5" />

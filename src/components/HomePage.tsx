@@ -185,14 +185,14 @@ export default function HomePage({ onPlay, onOpenSettings, onSignIn, hasAccount,
 
       <div className="relative z-10 min-h-[100dvh] flex flex-col">
         {/* Language switch floats over the top-left corner */}
-        <div className="absolute left-5 z-20" style={{ top: 'max(env(safe-area-inset-top), 16px)' }}>
+        <div className="absolute start-5 z-20" style={{ top: 'max(env(safe-area-inset-top), 16px)' }}>
           <LanguageSwitcher />
         </div>
         {/* Sound toggle floats over the top-right corner so it doesn't use up a row */}
         <button
           onClick={toggleSound}
           aria-label={soundOn ? t('home.muteSound') : t('home.enableSound')}
-          className="absolute right-5 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-black/55 border border-white/15 text-white"
+          className="absolute end-5 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-black/55 border border-white/15 text-white"
           style={{ top: 'max(env(safe-area-inset-top), 16px)' }}
         >
           {soundOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
@@ -237,7 +237,7 @@ export default function HomePage({ onPlay, onOpenSettings, onSignIn, hasAccount,
                 className="relative rounded-xl bg-[#1d1b18]/90 border border-white/15 py-2 active:translate-y-0.5 transition-transform"
               >
                 {waitingCount > 0 && (
-                  <span className="absolute -top-2 -right-1 min-w-[22px] h-[22px] px-1.5 flex items-center justify-center rounded-full bg-red-600 text-white text-xs font-black">
+                  <span className="absolute -top-2 -end-1 min-w-[22px] h-[22px] px-1.5 flex items-center justify-center rounded-full bg-red-600 text-white text-xs font-black">
                     {waitingCount}
                   </span>
                 )}
@@ -265,7 +265,7 @@ export default function HomePage({ onPlay, onOpenSettings, onSignIn, hasAccount,
 
           <ol className="flex flex-col items-center gap-1 pt-1 [@media(max-height:700px)]:hidden">
             {STEP_KEYS.map((key, i) => (
-              <li key={key} className="flex items-center gap-3 rounded-full bg-black/60 border border-white/15 pl-1.5 pr-5 py-0.5 backdrop-blur-sm">
+              <li key={key} className="flex items-center gap-3 rounded-full bg-black/60 border border-white/15 ps-1.5 pe-5 py-0.5 backdrop-blur-sm">
                 <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#FFD43B] text-black font-black text-sm">{i + 1}</span>
                 <span className="text-white font-semibold text-[14px]">{t(key)}</span>
               </li>
@@ -303,7 +303,7 @@ function LearnMore({ onClose }: { onClose: () => void }) {
         className="relative w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#14161f] border border-white/10 p-6 text-white"
         onClick={e => e.stopPropagation()}
       >
-        <button onClick={onClose} aria-label={t('common.close')} className="absolute top-4 right-4 flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20">
+        <button onClick={onClose} aria-label={t('common.close')} className="absolute top-4 end-4 flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20">
           <X className="w-5 h-5" />
         </button>
 
@@ -376,12 +376,12 @@ function HomeDesktop({ soundOn, toggleSound, busy, signedIn, hasAccount, waiting
       <button
         onClick={toggleSound}
         aria-label={soundOn ? t('home.muteSound') : t('home.enableSound')}
-        className="absolute top-6 right-8 z-20 flex items-center justify-center w-12 h-12 rounded-full bg-black/55 border border-white/15 text-white hover:border-white/40"
+        className="absolute top-6 end-8 z-20 flex items-center justify-center w-12 h-12 rounded-full bg-black/55 border border-white/15 text-white hover:border-white/40"
       >
         {soundOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
       </button>
 
-      <div className="absolute top-6 right-24 z-20">
+      <div className="absolute top-6 end-24 z-20">
         <LanguageSwitcher />
       </div>
 
@@ -421,7 +421,7 @@ function HomeDesktop({ soundOn, toggleSound, busy, signedIn, hasAccount, waiting
                 {signedIn ? (
                   <button onClick={onOpenDashboard} className={tile}>
                     {waitingCount > 0 && (
-                      <span className="absolute -top-2 -right-1 min-w-[24px] h-6 px-1.5 flex items-center justify-center rounded-full bg-red-600 text-white text-xs font-black">{waitingCount}</span>
+                      <span className="absolute -top-2 -end-1 min-w-[24px] h-6 px-1.5 flex items-center justify-center rounded-full bg-red-600 text-white text-xs font-black">{waitingCount}</span>
                     )}
                     <span className="block font-game text-3xl text-white leading-none">{t('home.dashboard')}</span>
                     <span className="block mt-1.5 text-[11px] font-bold tracking-[0.2em] text-[#FFD43B]">{t('home.dashboardSub')}</span>
@@ -441,7 +441,7 @@ function HomeDesktop({ soundOn, toggleSound, busy, signedIn, hasAccount, waiting
 
             <ol className="mt-5 [@media(min-height:800px)]:mt-8 space-y-1.5 [@media(min-height:800px)]:space-y-2">
               {STEP_KEYS.map((key, i) => (
-                <li key={key} className="flex items-center gap-3 rounded-full bg-black/60 border border-white/15 pl-2 pr-6 py-1 backdrop-blur-sm w-fit">
+                <li key={key} className="flex items-center gap-3 rounded-full bg-black/60 border border-white/15 ps-2 pe-6 py-1 backdrop-blur-sm w-fit">
                   <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#FFD43B] text-black font-black">{i + 1}</span>
                   <span className="text-white font-semibold">{t(key)}</span>
                 </li>

@@ -89,7 +89,7 @@ export default function LandingPage({
 
         {/* Player chip */}
         {userProfile && (
-          <div className="mt-3 self-start inline-flex items-center gap-2 rounded-full bg-black/60 border border-white/15 pl-3 pr-4 py-1.5 backdrop-blur-sm max-w-full">
+          <div className="mt-3 self-start inline-flex items-center gap-2 rounded-full bg-black/60 border border-white/15 ps-3 pe-4 py-1.5 backdrop-blur-sm max-w-full">
             <Trophy className="flex-none w-4 h-4 text-[#FFD43B]" />
             <span className="font-game text-xl text-white leading-none truncate">{getPublicName(user)}</span>
             <span className="text-white/30">·</span>

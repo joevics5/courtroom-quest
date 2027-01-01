@@ -144,7 +144,7 @@ export default function Auth({ onBack, initialSignUp = false, upgrade = false, o
                 required
                 minLength={6}
                 autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                className={`${INPUT} pr-12`}
+                className={`${INPUT} pe-12`}
                 placeholder="••••••••"
               />
               <button
@@ -152,7 +152,7 @@ export default function Auth({ onBack, initialSignUp = false, upgrade = false, o
                 onClick={() => setShowPassword(v => !v)}
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 aria-pressed={showPassword}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full text-white/60 active:bg-white/10"
+                className="absolute end-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full text-white/60 active:bg-white/10"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>

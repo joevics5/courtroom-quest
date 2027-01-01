@@ -104,7 +104,7 @@ export default function Court3D(p: Court3DProps) {
               : roleLabel('Jury');
 
   return (
-    <div className={`relative overflow-hidden bg-[#120d14] ${p.className ?? ''}`} data-testid="court3d">
+    <div dir="ltr" className={`relative overflow-hidden bg-[#120d14] ${p.className ?? ''}`} data-testid="court3d">
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block touch-none" aria-label="3D courtroom" role="img" />
       {ready && (p.mode === 'trial' || p.begun) && (
         <div className="absolute left-2 bottom-2 z-10 pointer-events-none rounded-lg bg-black/60 border border-white/15 px-2.5 py-1 text-white">

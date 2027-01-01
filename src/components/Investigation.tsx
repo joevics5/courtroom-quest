@@ -296,13 +296,13 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
             {history.map(interaction => (
               <div key={interaction.id} className="space-y-2">
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#FFD43B]/15 border border-[#FFD43B]/40 px-4 py-2.5">
+                  <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-[#FFD43B]/15 border border-[#FFD43B]/40 px-4 py-2.5">
                     <div className="text-[10px] font-black tracking-widest text-[#FFD43B] mb-0.5">{t('invest.you')}</div>
                     <p className="text-white leading-snug">{interaction.question}</p>
                   </div>
                 </div>
                 <div className="flex justify-start">
-                  <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white/10 border border-white/15 px-4 py-2.5">
+                  <div className="max-w-[85%] rounded-2xl rounded-es-md bg-white/10 border border-white/15 px-4 py-2.5">
                     <div className="text-[10px] font-black tracking-widest text-white/50 mb-0.5">{selectedWitness.name.toUpperCase()}</div>
                     <p className="text-white/90 leading-snug">{interaction.response}</p>
                   </div>
@@ -313,13 +313,13 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
             {isQuestioningLoading && (
               <div className="space-y-2">
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#FFD43B]/15 border border-[#FFD43B]/40 px-4 py-2.5">
+                  <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-[#FFD43B]/15 border border-[#FFD43B]/40 px-4 py-2.5">
                     <div className="text-[10px] font-black tracking-widest text-[#FFD43B] mb-0.5">{t('invest.you')}</div>
                     <p className="text-white leading-snug">{question}</p>
                   </div>
                 </div>
                 <div className="flex justify-start">
-                  <div className="rounded-2xl rounded-bl-md bg-white/10 border border-white/15 px-4 py-3 flex items-center gap-1.5" aria-label={t('invest.thinking', { name: selectedWitness.name })}>
+                  <div className="rounded-2xl rounded-es-md bg-white/10 border border-white/15 px-4 py-3 flex items-center gap-1.5" aria-label={t('invest.thinking', { name: selectedWitness.name })}>
                     <span className="animate-pulse text-white/60">●</span>
                     <span className="animate-pulse text-white/60" style={{ animationDelay: '0.2s' }}>●</span>
                     <span className="animate-pulse text-white/60" style={{ animationDelay: '0.4s' }}>●</span>
@@ -345,7 +345,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                   placeholder={placeholderForDevice(t('invest.placeholder', { name: selectedWitness.name.split(' ')[0] }))}
                   disabled={isQuestioningLoading}
                   rows={2}
-                  className="w-full px-4 py-3 pr-12 bg-black/50 border border-white/20 rounded-2xl text-white placeholder-white/35 focus:outline-none focus:border-[#FFD43B] resize-none"
+                  className="w-full px-4 py-3 pe-12 bg-black/50 border border-white/20 rounded-2xl text-white placeholder-white/35 focus:outline-none focus:border-[#FFD43B] resize-none"
                 />
                 {speechSupported && (
                   <button
@@ -353,7 +353,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                     onClick={() => (isListening ? stopListening() : startListening())}
                     disabled={isQuestioningLoading}
                     title={isListening ? t('invest.stopRec') : t('invest.speak')}
-                    className={`absolute right-2 top-2 w-9 h-9 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
+                    className={`absolute end-2 top-2 w-9 h-9 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
                       isListening ? 'bg-red-600 animate-pulse' : 'bg-white/15 hover:bg-white/25'
                     }`}
                   >
@@ -475,14 +475,14 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                   <h3 className="font-game text-2xl text-white/90 leading-none mb-3">{t('invest.plan')}</h3>
                   <ol className="space-y-2">
                     <li>
-                      <button onClick={() => setSelectedTab('evidence')} className="w-full flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-left">
+                      <button onClick={() => setSelectedTab('evidence')} className="w-full flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-start">
                         <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full bg-[#FFD43B] text-black font-black text-sm">1</span>
                         <span className="flex-1 text-white font-semibold">{t('invest.plan1')}</span>
                         <ChevronRight className="w-5 h-5 text-[#FFD43B]" />
                       </button>
                     </li>
                     <li>
-                      <button onClick={() => setSelectedTab('witnesses')} className="w-full flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-left">
+                      <button onClick={() => setSelectedTab('witnesses')} className="w-full flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-start">
                         <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full bg-[#FFD43B] text-black font-black text-sm">2</span>
                         <span className="flex-1 text-white font-semibold">{t('invest.plan2')}</span>
                         <ChevronRight className="w-5 h-5 text-[#FFD43B]" />
@@ -510,7 +510,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                   <button
                     key={item.id}
                     onClick={() => setSelectedEvidence(item)}
-                    className="w-full flex items-center gap-3 rounded-2xl bg-black/65 border border-white/15 backdrop-blur-sm p-3 text-left border-b-4 border-b-white/25 active:translate-y-0.5 active:border-b-2 transition-all"
+                    className="w-full flex items-center gap-3 rounded-2xl bg-black/65 border border-white/15 backdrop-blur-sm p-3 text-start border-b-4 border-b-white/25 active:translate-y-0.5 active:border-b-2 transition-all"
                   >
                     <span className="flex-none flex items-center justify-center w-14 h-14 rounded-xl bg-amber-500 text-black font-game text-3xl">
                       {(item.exhibit_label || 'E').replace(/exhibit\s*/i, '').slice(0, 2)}
@@ -541,7 +541,7 @@ export default function Investigation({ session, onProceedToTrial, onBack, liveR
                     <button
                       key={witness.id}
                       onClick={() => setSelectedWitness(witness)}
-                      className="w-full flex items-center gap-3 rounded-2xl bg-black/65 border border-white/15 backdrop-blur-sm p-3 text-left border-b-4 border-b-white/25 active:translate-y-0.5 active:border-b-2 transition-all"
+                      className="w-full flex items-center gap-3 rounded-2xl bg-black/65 border border-white/15 backdrop-blur-sm p-3 text-start border-b-4 border-b-white/25 active:translate-y-0.5 active:border-b-2 transition-all"
                     >
                       <InitialsAvatar name={witness.name} size="lg" />
                       <span className="flex-1 min-w-0">
@@ -652,7 +652,7 @@ function AcceptedModal({ defendantName, onBegin }: { defendantName: string; onBe
         <h2 className="logo-gold font-game text-4xl leading-none mt-4">{t('invest.onCase')}</h2>
         <p className="mt-2 text-white/75"><Trans i18nKey="invest.representing" values={{ name: defendantName }} components={{ name: <span className="font-bold text-white" /> }} /></p>
 
-        <ul className="mt-4 space-y-2 text-left">
+        <ul className="mt-4 space-y-2 text-start">
           {[t('invest.plan1'), t('invest.plan2'), t('invest.task3')].map((task, i) => (
             <li key={task} className="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 p-3">
               <span className="flex-none flex items-center justify-center w-7 h-7 rounded-full bg-[#FFD43B] text-black font-black text-sm">{i + 1}</span>

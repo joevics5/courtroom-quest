@@ -26,17 +26,17 @@ export default function AccessGate({ onSignUp, onGuest, onSignIn, onClose, busy 
         className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#14161f] border border-white/10 p-5 pb-7"
         onClick={e => e.stopPropagation()}
       >
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 right-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 text-white touch-manipulation">
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 end-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 text-white touch-manipulation">
           <X className="w-5 h-5" />
         </button>
-        <h2 className="logo-gold font-game text-4xl leading-none mb-5 pr-10">{t('accessGate.heading')}</h2>
+        <h2 className="logo-gold font-game text-4xl leading-none mb-5 pe-10">{t('accessGate.heading')}</h2>
 
         <div className="space-y-4">
           <button
             type="button"
             onClick={onSignUp}
             disabled={busy}
-            className="w-full flex items-center gap-4 rounded-2xl border-b-4 border-[#B8860B] bg-[#FFD43B] px-4 py-4 text-left text-black active:translate-y-0.5 active:border-b-2 transition-all disabled:opacity-60"
+            className="w-full flex items-center gap-4 rounded-2xl border-b-4 border-[#B8860B] bg-[#FFD43B] px-4 py-4 text-start text-black active:translate-y-0.5 active:border-b-2 transition-all disabled:opacity-60"
           >
             <UserPlus className="w-7 h-7 flex-none" />
             <span className="flex-1">
@@ -50,7 +50,7 @@ export default function AccessGate({ onSignUp, onGuest, onSignIn, onClose, busy 
             type="button"
             onClick={onGuest}
             disabled={busy}
-            className="w-full flex items-center gap-4 rounded-2xl border-b-4 border-white/20 border-x border-t border-x-white/10 border-t-white/10 bg-black/60 px-4 py-4 text-left text-white active:translate-y-0.5 active:border-b-2 transition-all disabled:opacity-60"
+            className="w-full flex items-center gap-4 rounded-2xl border-b-4 border-white/20 border-x border-t border-x-white/10 border-t-white/10 bg-black/60 px-4 py-4 text-start text-white active:translate-y-0.5 active:border-b-2 transition-all disabled:opacity-60"
           >
             <UserRound className="w-7 h-7 flex-none text-white/80" />
             <span className="flex-1">

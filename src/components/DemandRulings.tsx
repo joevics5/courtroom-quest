@@ -49,7 +49,7 @@ export default function DemandRulings({ results, playerRole }: Props) {
               </span>
               <span className="block text-white/90 text-sm leading-snug">{r.text}</span>
             </span>
-            <span className="flex-none text-right">
+            <span className="flex-none text-end">
               <span className={`block text-xs font-black tracking-wide ${good ? 'text-[#5EEAD4]' : 'text-[#FF9A9D]'}`}>
                 {r.granted ? t('ui.granted') : t('ui.notGranted')}
               </span>

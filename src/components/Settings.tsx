@@ -137,7 +137,7 @@ export default function Settings({ userId, userProfile, onBack, onProfileUpdated
                   key={tier}
                   onClick={() => handleSelect(tier)}
                   disabled={saving}
-                  className={`w-full flex items-start gap-3 rounded-2xl p-3 text-left border-2 border-b-[5px] transition-all active:translate-y-1 active:border-b-2 disabled:opacity-70 ${
+                  className={`w-full flex items-start gap-3 rounded-2xl p-3 text-start border-2 border-b-[5px] transition-all active:translate-y-1 active:border-b-2 disabled:opacity-70 ${
                     isSelected ? 'bg-[#FFD43B]/10 border-[#FFD43B]' : 'bg-white/5 border-white/15'
                   }`}
                 >

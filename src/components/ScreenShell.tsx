@@ -44,7 +44,7 @@ export default function ScreenShell({ title, subtitle, onBack, right, maxWidth =
             <h1 className={`logo-gold font-game leading-none flex-1 min-w-0 ${wrapTitle ? 'text-3xl sm:text-4xl lg:text-5xl break-words' : 'text-4xl lg:text-5xl truncate'}`}>{title}</h1>
             {right}
           </header>
-          {subtitle && <p className="text-white/60 text-sm mb-5 ml-1">{subtitle}</p>}
+          {subtitle && <p className="text-white/60 text-sm mb-5 ms-1">{subtitle}</p>}
           {!subtitle && <div className="mb-4" />}
           {children}
         </div>

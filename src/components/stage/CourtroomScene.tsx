@@ -84,6 +84,7 @@ function Person({
   const rise = standing ? ' translateY(-6%)' : '';
   return (
     <div
+      dir="ltr"
       className="absolute transition-all duration-300 ease-out"
       style={{
         left: `${seat.x}%`,

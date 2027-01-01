@@ -297,8 +297,8 @@ export default function AiCaseBuilder({ onComplete, onCancel, onManual }: Props)
                   className={`px-3 py-2 text-sm rounded-t ${tab === t.id ? 'bg-white/10 text-white border border-b-0 border-white/20' : 'text-white/55 hover:text-white'}`}
                 >
                   {t.label}
-                  {t.id === 'witnesses' && <span className="ml-1 text-xs text-white/45">{draft.witnesses.length}</span>}
-                  {t.id === 'evidence' && <span className="ml-1 text-xs text-white/45">{draft.evidence.length}</span>}
+                  {t.id === 'witnesses' && <span className="ms-1 text-xs text-white/45">{draft.witnesses.length}</span>}
+                  {t.id === 'evidence' && <span className="ms-1 text-xs text-white/45">{draft.evidence.length}</span>}
                 </button>
               ))}
             </div>

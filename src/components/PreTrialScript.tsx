@@ -418,12 +418,12 @@ export default function PreTrialScript({ caseTitle, userName, judgeName: judgeNa
               type="button"
               onClick={() => { cancelScript(); onBack(); }}
               aria-label={t('common.back')}
-              className="absolute left-0 top-0 flex items-center justify-center w-10 h-10 rounded-full bg-black/55 border border-white/15 text-white active:bg-white/15"
+              className="absolute start-0 top-0 flex items-center justify-center w-10 h-10 rounded-full bg-black/55 border border-white/15 text-white active:bg-white/15"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
-          <SpeechToggle className="absolute right-0 top-0" />
+          <SpeechToggle className="absolute end-0 top-0" />
           <h1 className="logo-gold font-game text-4xl lg:text-5xl leading-none">{t('pretrial.title')}</h1>
           <p className="text-white/60 text-sm mt-2 truncate">{caseTitle}</p>
         </header>

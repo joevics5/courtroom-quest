@@ -153,7 +153,7 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
       <button
         type="button"
         onClick={() => setPickerTarget(target)}
-        className="w-full flex items-center gap-3 px-3 py-3 bg-black/50 border border-white/20 rounded-xl text-left mb-4 hover:border-[#FFD43B]/60 transition-colors"
+        className="w-full flex items-center gap-3 px-3 py-3 bg-black/50 border border-white/20 rounded-xl text-start mb-4 hover:border-[#FFD43B]/60 transition-colors"
       >
         <span className={`flex-1 min-w-0 truncate ${chosen ? 'text-white font-semibold' : 'text-white/50'}`}>
           {chosen ? chosen.title : t('cb.chooseCase')}
@@ -601,7 +601,7 @@ export default function ChallengeBoard({ userId, userEmail, onBack, onMatched, o
             <p className="text-white/45 text-xs -mt-1 mb-3">
               {t('cb.earlierBody')}
               {onOpenMyGames && (
-                <button onClick={onOpenMyGames} className="ml-1 font-bold text-[#FFD43B] underline underline-offset-2">{t('cb.openGames')}</button>
+                <button onClick={onOpenMyGames} className="ms-1 font-bold text-[#FFD43B] underline underline-offset-2">{t('cb.openGames')}</button>
               )}
             </p>
             {invitesLoading ? (

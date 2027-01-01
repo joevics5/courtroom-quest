@@ -81,7 +81,7 @@ export default function JuryDeliberation({ state, onContinue, judge }: { state: 
               <div className="absolute inset-0 rounded-3xl overflow-hidden border-4 border-[#FFD43B] shadow-[0_8px_0_#B8860B,0_0_36px_rgba(255,212,59,0.35)]" data-testid="judge-avatar">
                 <AvatarFace config={judge.avatar} rank={judge.rank} label={t('deliberation.judgeAria', { name: judge.name })} />
               </div>
-              <div className="absolute -bottom-3 -right-3 w-11 h-11 rounded-full bg-slate-950 border border-amber-500/50 flex items-center justify-center animate-pulse">
+              <div className="absolute -bottom-3 -end-3 w-11 h-11 rounded-full bg-slate-950 border border-amber-500/50 flex items-center justify-center animate-pulse">
                 <Scale className="w-5 h-5 text-amber-400" />
               </div>
             </div>
@@ -139,7 +139,7 @@ export default function JuryDeliberation({ state, onContinue, judge }: { state: 
           <div className="flex items-center gap-2 text-white/55 text-xs mb-2">
             <Users className="w-4 h-4" />
             <span className="uppercase tracking-wider">{t('deliberation.juryBox')}</span>
-            {showLatest && <span className="ml-auto">{t('deliberation.round', { round: latest.round })}: <span className="text-red-400 font-semibold">{latest.guilty}</span> – <span className="text-blue-400 font-semibold">{latest.notGuilty}</span></span>}
+            {showLatest && <span className="ms-auto">{t('deliberation.round', { round: latest.round })}: <span className="text-red-400 font-semibold">{latest.guilty}</span> – <span className="text-blue-400 font-semibold">{latest.notGuilty}</span></span>}
           </div>
           <div className="grid grid-cols-3 gap-2">
             {state.jurors.map((j, i) => {

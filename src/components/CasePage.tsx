@@ -20,7 +20,7 @@ function Accordion({ id, header, children }: { id: string; header: React.ReactNo
         aria-expanded={open}
         aria-controls={`panel-${id}`}
         id={`head-${id}`}
-        className="w-full flex items-center gap-3 p-4 text-left"
+        className="w-full flex items-center gap-3 p-4 text-start"
       >
         <div className="flex-1 min-w-0">{header}</div>
         <ChevronDown className={`w-5 h-5 flex-none text-[#FFD43B] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function CasePage() {
           {reliefLines.length > 0 && (
             <div className="mt-4">
               <h2 className={HEADING}>{t('casefile.relief')}</h2>
-              <ul className="list-disc pl-5 space-y-0.5 text-sm text-white/80">{reliefLines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+              <ul className="list-disc ps-5 space-y-0.5 text-sm text-white/80">{reliefLines.map((l, i) => <li key={i}>{l}</li>)}</ul>
             </div>
           )}
         </div>

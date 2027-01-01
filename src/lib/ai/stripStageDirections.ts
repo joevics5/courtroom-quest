@@ -20,6 +20,9 @@ const ACTION_START = new RegExp(
   'cruza\\w*|evita\\w*|llora\\w*|nervios\\w*|tenso|tensa|en voz|con voz|lentamente|suavemente)\\b', 'i'
 );
 
+// Arabic gestures: (ينظر بعيداً)، (تتنهد)، (بتوتر)... A separate pattern because \b does not work on Arabic letters.
+const ARABIC_ACTION = /^(?:[يت](?:نظر|تنهد|هز|تردد|بتسم|ضحك|سعل|بلع|تململ|شيح|قطب|همس|تمتم|بكي|فرك|عقد|ميل|تجنب|توقف|صمت)|بتوتر|بعصبية|بهدوء|بصوت|بتردد|في صمت|صمت)/;
+
 export function stripStageDirections(text: string): string {
   let out = text
     // *fidgets nervously*  and  **pauses**
@@ -28,9 +31,9 @@ export function stripStageDirections(text: string): string {
     .replace(/\[[^\]\n]{1,200}\]/g, ' ')
     // (looks away)  -- only short asides that read like an action; spoken parentheses stay
     .replace(/\(([^()\n]{1,80})\)/g, (whole, inner: string) =>
-      inner.trim().split(/\s+/).length <= 8 && ACTION_START.test(inner.trim()) ? ' ' : whole
+      inner.trim().split(/\s+/).length <= 8 && (ACTION_START.test(inner.trim()) || ARABIC_ACTION.test(inner.trim())) ? ' ' : whole
     );
-  out = out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').replace(/^[ \t]+|[ \t]+$/gm, '').trim();
+  out = out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?،؛؟])/g, '$1').replace(/^[ \t]+|[ \t]+$/gm, '').trim();
   // never hand back an empty answer because the whole reply was a gesture
   return out || text.trim();
 }

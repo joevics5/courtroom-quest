@@ -88,7 +88,7 @@ export default function AdminTranslations({ onBack }: { onBack: () => void }) {
           <div className="text-xs text-slate-400 flex gap-3 flex-wrap">
             <span>{counts.reviewed} reviewed</span><span>{counts.ready} ready</span><span>{counts.stale} out of date</span><span>{counts.missing} missing</span>
           </div>
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             {bulk ? (
               <button onClick={() => { stopRef.current = true; }} className="flex items-center gap-2 px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-lg text-sm">
                 <Square className="w-4 h-4" /> Stop ({bulk.done}/{bulk.total}{bulk.failed ? `, ${bulk.failed} failed` : ''})

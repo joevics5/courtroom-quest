@@ -308,8 +308,8 @@ export default function AdminCaseCreator({ existingCaseId, onBack, onSaved }: Pr
                   className={`px-3 py-2 text-sm rounded-t ${tab === t.id ? 'bg-slate-800 text-white border border-b-0 border-slate-700' : 'text-slate-400 hover:text-white'}`}
                 >
                   {t.label}
-                  {t.id === 'witnesses' && <span className="ml-1 text-xs text-slate-500">{draft.witnesses.length}</span>}
-                  {t.id === 'evidence' && <span className="ml-1 text-xs text-slate-500">{draft.evidence.length}</span>}
+                  {t.id === 'witnesses' && <span className="ms-1 text-xs text-slate-500">{draft.witnesses.length}</span>}
+                  {t.id === 'evidence' && <span className="ms-1 text-xs text-slate-500">{draft.evidence.length}</span>}
                 </button>
               ))}
             </div>

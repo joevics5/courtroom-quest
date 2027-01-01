@@ -88,14 +88,14 @@ export default function CaseSelection({ onSelectCase, onContinueCase, onCreateCu
         <div className="relative mb-3">
           <div className="flex items-start gap-3">
             <CaseThumb src={caseItem.image_url} />
-            <div className="flex-1 min-w-0 pr-12">
+            <div className="flex-1 min-w-0 pe-12">
               <h3 className="text-lg font-semibold text-white">
                 {caseItem.title}
               </h3>
               {caseItem.versus && <p className="text-sm text-white/60">({caseItem.versus})</p>}
               <p className="text-sm text-white/55 mt-1 capitalize">{caseItem.case_type}</p>
             </div>
-            <div className="absolute top-0 right-0 flex items-center gap-2">
+            <div className="absolute top-0 end-0 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-yellow-400" />
               <button
                 onClick={(e) => {

@@ -376,7 +376,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
           )}
           <button
             onClick={() => setMode('ai')}
-            className="w-full text-left rounded-2xl border border-[#FFD43B]/60 bg-[#FFD43B]/10 hover:bg-[#FFD43B]/20 p-4 transition-colors"
+            className="w-full text-start rounded-2xl border border-[#FFD43B]/60 bg-[#FFD43B]/10 hover:bg-[#FFD43B]/20 p-4 transition-colors"
           >
             <div className="flex items-center gap-2 text-[#FFD43B] font-bold"><Sparkles className="w-5 h-5" /> {t('creator.fromFile')}</div>
             <p className="text-sm text-white/80 mt-1">
@@ -386,7 +386,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
           </button>
           <button
             onClick={() => setMode('manual')}
-            className="w-full text-left rounded-2xl border border-white/20 bg-white/[0.06] hover:border-[#FFD43B]/60 p-4 transition-colors"
+            className="w-full text-start rounded-2xl border border-white/20 bg-white/[0.06] hover:border-[#FFD43B]/60 p-4 transition-colors"
           >
             <div className="flex items-center gap-2 text-white font-bold"><PenLine className="w-5 h-5" /> {t('creator.form')}</div>
             <p className="text-sm text-white/70 mt-1">{t('creator.formBody')}</p>
@@ -445,7 +445,7 @@ export default function CustomCaseCreator({ onComplete, onCancel, editCaseId }: 
             <div role="alert" className="mb-4 rounded-lg border border-red-400/40 bg-red-950/40 p-4 text-sm text-red-200 space-y-1">
               <p className="font-semibold">{t('creator.fixThese')}</p>
               {issueList.map((it, i) => (
-                <button key={i} onClick={() => setStep(it.step)} className="block text-left underline-offset-2 hover:underline">
+                <button key={i} onClick={() => setStep(it.step)} className="block text-start underline-offset-2 hover:underline">
                   • {it.message}
                 </button>
               ))}

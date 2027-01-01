@@ -758,7 +758,7 @@ export default function AdminCaseEditor({ caseId, onBack }: AdminCaseEditorProps
                                       <span className="text-sm text-slate-300">
                                         File {fileIndex + 1}
                                         {item.pendingFiles?.[url] && (
-                                          <span className="text-slate-400 ml-2">({item.pendingFiles[url].name}, uploads on save)</span>
+                                          <span className="text-slate-400 ms-2">({item.pendingFiles[url].name}, uploads on save)</span>
                                         )}
                                       </span>
                                     </div>

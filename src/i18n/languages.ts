@@ -95,9 +95,24 @@ export const LANGUAGES: LanguageInfo[] = [
         'l\'accusation / le ministère public; la défense; l\'accusé / l\'accusée; question suggestive; ouï-dire; pièce; verdict \"coupable\" or \"non coupable\"; ' +
         '\"au-delà de tout doute raisonnable\"; \"la charge de la preuve\". Avoid gendered wording when a person\'s gender is not known.'
     }
+  },
+  {
+    code: 'ar',
+    nativeName: 'العربية',
+    englishName: 'Arabic',
+    htmlLang: 'ar-SA',
+    dir: 'rtl',
+    ai: {
+      name: 'Arabic',
+      style:
+        'Write Modern Standard Arabic as used in courtrooms across the Arab world, never a single country\'s dialect. ' +
+        'Address the judge as \"سيادة القاضي\" or \"عدالة المحكمة\". ' +
+        'Use these terms: \"اعتراض\" and the judge rules \"الاعتراض مقبول\" (sustained) or \"الاعتراض مرفوض\" (overruled); ' +
+        'الاستجواب المباشر; الاستجواب المضاد; إعادة الاستجواب; المرافعة الافتتاحية; المرافعة الختامية; ' +
+        'الادعاء (prosecution); الدفاع; المتهم; سؤال إيحائي; شهادة سماعية; الدليل; الحكم; \"مذنب\" أو \"غير مذنب\"; ' +
+        '\"بما لا يدع مجالاً للشك المعقول\"; \"عبء الإثبات\". Keep people\'s names as written in the case file, and use Western digits.'
+    }
   }
-  // Next: Arabic (right-to-left, needs a non-Latin heading font).
-  // { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', htmlLang: 'ar', dir: 'rtl' },
   // { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', htmlLang: 'hi', dir: 'ltr' },
   // { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', htmlLang: 'id', dir: 'ltr' },
   // { code: 'de', nativeName: 'Deutsch', englishName: 'German', htmlLang: 'de', dir: 'ltr' },

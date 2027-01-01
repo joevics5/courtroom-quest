@@ -145,12 +145,12 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
                 key={court.type}
                 onClick={() => pickCourt(court.type)}
                 aria-pressed={selected}
-                className={`relative flex items-center gap-4 rounded-3xl border-2 border-b-[6px] p-4 text-left transition-all active:translate-y-0.5 active:border-b-2 ${
+                className={`relative flex items-center gap-4 rounded-3xl border-2 border-b-[6px] p-4 text-start transition-all active:translate-y-0.5 active:border-b-2 ${
                   selected ? 'border-[#FFD43B] bg-[#FFD43B]/10' : 'border-white/15 bg-black/60 backdrop-blur-sm'
                 }`}
               >
                 {selected && (
-                  <span className="absolute -top-2.5 -right-1.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#FFD43B] text-black">
+                  <span className="absolute -top-2.5 -end-1.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#FFD43B] text-black">
                     <Check className="w-4 h-4" strokeWidth={3} />
                   </span>
                 )}
@@ -158,7 +158,7 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
                   <Icon className="w-8 h-8 text-white" />
                 </span>
                 {isLocked(status, { mode: court.type }) && (
-                  <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-[#FFD43B] px-2 py-0.5 text-[11px] font-black text-black">
+                  <span className="absolute top-3 end-3 flex items-center gap-1 rounded-full bg-[#FFD43B] px-2 py-0.5 text-[11px] font-black text-black">
                     <Lock className="w-3 h-3" aria-hidden="true" />{t('credits.premiumBadge')}
                   </span>
                 )}
@@ -196,7 +196,7 @@ export default function TrialTypeSelector({ onSelect, onCancel, onCreateAccount 
                     } ${isLocked(status, { minutes: len.value }) ? 'opacity-70' : ''}`}
                   >
                     {isLocked(status, { minutes: len.value }) && (
-                      <span className="absolute -top-2 -right-1 flex items-center gap-0.5 rounded-full bg-[#FFD43B] px-1.5 py-px text-[10px] font-black text-black">
+                      <span className="absolute -top-2 -end-1 flex items-center gap-0.5 rounded-full bg-[#FFD43B] px-1.5 py-px text-[10px] font-black text-black">
                         <Lock className="w-2.5 h-2.5" aria-hidden="true" />{t('credits.premiumBadge')}
                       </span>
                     )}

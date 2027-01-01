@@ -2781,7 +2781,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
     <div className="relative h-[100dvh] overflow-hidden bg-[#0b0d14] flex flex-col">
       <SceneBackdrop />
       {/* Fixed Header - Non-scrolling */}
-      <div className="fixed top-0 left-0 right-0 bg-black/70 backdrop-blur-md border-b border-white/10 z-50 w-full" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div className="fixed top-0 start-0 end-0 bg-black/70 backdrop-blur-md border-b border-white/10 z-50 w-full" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -2927,7 +2927,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                   onPointerUp={handleFloatingButtonPointerUp}
                   onPointerCancel={handleFloatingButtonPointerUp}
                   style={{ bottom: `${12 + floatingButtonOffset}px`, touchAction: 'none' }}
-                  className="absolute right-3 w-12 h-12 bg-[#FFD43B] active:bg-[#e6bd2c] text-black rounded-full shadow-[0_3px_0_#B8860B,0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center transition-colors z-20 cursor-grab active:cursor-grabbing select-none"
+                  className="absolute end-3 w-12 h-12 bg-[#FFD43B] active:bg-[#e6bd2c] text-black rounded-full shadow-[0_3px_0_#B8860B,0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center transition-colors z-20 cursor-grab active:cursor-grabbing select-none"
                   title={t('court.weTitle')}
                   aria-label={t('court.weAria')}
                 >
@@ -2938,9 +2938,9 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
               {/* Status chips: small, tucked into the bottom-left corner so they never cover the
                   text. Kept clear of the button on the right. The label and wording reflect the
                   side the AI is actually playing (aiRole) and the kind of phase it is in. */}
-              <div className="absolute bottom-3 left-3 right-[4.5rem] z-10 pointer-events-none flex flex-col items-start gap-2">
+              <div className="absolute bottom-3 start-3 end-[4.5rem] z-10 pointer-events-none flex flex-col items-start gap-2">
               {isProsecutionThinking && (
-                <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/80 backdrop-blur-md shadow-lg pl-2.5 pr-3 py-1.5 text-white/85">
+                <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/80 backdrop-blur-md shadow-lg ps-2.5 pe-3 py-1.5 text-white/85">
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#FFD43B] border-t-transparent flex-none"></div>
                   <span className="text-xs sm:text-sm leading-tight">
                     {(() => {
@@ -3058,7 +3058,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
       )}
 
                {/* Fixed Bottom Input Bar - Static, doesn't scroll - MUST be at bottom */}
-               <div ref={inputBarRef} className="fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-md border-t border-white/10 p-3 sm:p-4 z-40 shadow-lg w-full" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+               <div ref={inputBarRef} className="fixed bottom-0 start-0 end-0 bg-black/80 backdrop-blur-md border-t border-white/10 p-3 sm:p-4 z-40 shadow-lg w-full" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
                  <div className="w-full max-w-[1800px] mx-auto">
                    <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
                      <div className="relative w-full sm:flex-1">
@@ -3085,7 +3085,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                          disabled={!inputOpen}
                          maxLength={turnState?.current_phase_type === 'redirect' ? REDIRECT_MAX_CHARS : undefined}
                          rows={2}
-                         className="w-full px-4 py-3 pr-12 bg-black/50 border border-white/20 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD43B] disabled:opacity-50 text-base resize-y min-h-[3rem] max-h-40"
+                         className="w-full px-4 py-3 pe-12 bg-black/50 border border-white/20 rounded-xl text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD43B] disabled:opacity-50 text-base resize-y min-h-[3rem] max-h-40"
                        />
                        {speechSupported && (
                          <button
@@ -3093,7 +3093,7 @@ export default function Courtroom({ session, onComplete, onBack, playerWins = 0 
                            onClick={() => isListening ? stopListening() : startListening()}
                            disabled={isProcessing || !inputOpen}
                            title={isListening ? t('invest.stopRec') : t('court.speakStatement')}
-                           className={`absolute right-2 top-2 w-8 h-8 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                           className={`absolute end-2 top-2 w-8 h-8 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                              isListening ? 'bg-[#E5484D] animate-pulse' : 'bg-white/15 active:bg-white/25'
                            }`}
                          >

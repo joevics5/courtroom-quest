@@ -75,14 +75,14 @@ export default function UpgradePrompt({ title, message, canUpgrade, needsAccount
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-3xl bg-[#14161f] border border-white/10 p-6 text-center" onClick={e => e.stopPropagation()}>
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 right-3 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white touch-manipulation">
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-3 end-3 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white touch-manipulation">
           <X className="w-5 h-5" />
         </button>
         <h2 className="logo-gold font-game text-3xl leading-none mb-3 px-8 uppercase">{title}</h2>
         <p className="text-white/75 text-sm leading-relaxed mb-4">{message}</p>
 
         {canUpgrade && (
-          <div className="mb-4 space-y-3 text-left" aria-label={t('plan.includes')}>
+          <div className="mb-4 space-y-3 text-start" aria-label={t('plan.includes')}>
             {PLAN_ORDER.map(plan => (
               <section key={plan} className={`rounded-2xl border p-4 ${plan === 'elite' ? 'border-[#FFD43B]/60 bg-[#FFD43B]/5' : 'border-white/15 bg-white/5'}`}>
                 <div className="flex items-baseline justify-between gap-2 mb-2">

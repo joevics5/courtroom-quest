@@ -182,7 +182,7 @@ export default function SharedTranscript() {
       <h2 className="font-game text-2xl leading-none text-white mb-3">{t('transcript.full')}</h2>
       <div className="space-y-3 mb-8">
         {events.map((event) => (
-          <div key={event.id} className={`${PANEL_SOFT} border-l-4 ${ROLE_BAR[event.speaker_role] || 'border-l-white/30'} p-4`}>
+          <div key={event.id} className={`${PANEL_SOFT} border-s-4 ${ROLE_BAR[event.speaker_role] || 'border-l-white/30'} p-4`}>
             <div className="flex items-center gap-2 mb-2">
               <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${getRoleColor(event.speaker_role)}`}>
                 {getSpeakerDisplayName(event, isLive)}

@@ -118,7 +118,7 @@ export default function CaseWinners({ caseId, caseTitle, onClose }: CaseWinnersP
                           {t('winners.lastWin', { level: translateRankTitle(winner.level_achieved), date: formatDate(winner.last_won_at) })}
                         </div>
                       </div>
-                      <div className="flex-none text-right leading-none">
+                      <div className="flex-none text-end leading-none">
                         <span className="font-game text-3xl text-[#FFD43B]">{winner.wins}</span>
                         <span className="block text-[10px] font-bold tracking-wider text-white/45 mt-0.5">{winner.wins === 1 ? t('winners.win') : t('winners.wins')}</span>
                       </div>

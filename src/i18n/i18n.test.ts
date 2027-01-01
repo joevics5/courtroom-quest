@@ -4,6 +4,7 @@ import es from './locales/es.json';
 import itLocale from './locales/it.json';
 import ptLocale from './locales/pt.json';
 import frLocale from './locales/fr.json';
+import arLocale from './locales/ar.json';
 import i18n, { setLanguage } from './index';
 import { LANGUAGES, matchBrowserLanguage, detectLanguage, LANGUAGE_STORAGE_KEY, aiLanguageInstruction } from './languages';
 
@@ -24,7 +25,7 @@ const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}|<\/?\w+>/g) ?? [
 
 describe('language registry', () => {
   it('only has fully set-up languages enabled', () => {
-    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it', 'pt', 'fr']);
+    expect(LANGUAGES.map(l => l.code)).toEqual(['en', 'es', 'it', 'pt', 'fr', 'ar']);
   });
 
   it('matches browser tags to enabled languages', () => {
@@ -44,7 +45,7 @@ describe('language registry', () => {
       expect(detectLanguage()).toBe('es');
     });
     it('ignores a saved language that is not enabled', () => {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ar');
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de');
       expect(detectLanguage()).toBe('en');
     });
   });
@@ -168,6 +169,36 @@ describe('French locale', () => {
   });
 });
 
+describe('Arabic locale', () => {
+  const enFlat = flatten(en as Tree);
+  const arFlat = flatten(arLocale as Tree);
+  const pluralBases = Object.keys(enFlat).filter((k) => k.endsWith('_one')).map((k) => k.slice(0, -4));
+
+  it('has every English key and all six Arabic plural forms', () => {
+    for (const key of Object.keys(enFlat)) expect(arFlat[key]?.trim(), key).toBeTruthy();
+    for (const base of pluralBases) {
+      for (const form of ['zero', 'one', 'two', 'few', 'many', 'other']) expect(arFlat[`${base}_${form}`], `${base}_${form}`).toBeTruthy();
+    }
+  });
+
+  it('keeps placeholders, apart from counts that Arabic says as a word', () => {
+    for (const key of Object.keys(enFlat)) {
+      if (key.startsWith('preview.briefing') || /_(one|other)$/.test(key)) continue;
+      expect(placeholders(arFlat[key]), key).toEqual(placeholders(enFlat[key]));
+    }
+  });
+
+  it('uses Arabic courtroom terms and switches the page to right-to-left', async () => {
+    expect(arFlat['court.rulingSustained']).toMatch(/^الاعتراض مقبول/);
+    expect(arFlat['court.rulingOverruled']).toMatch(/^الاعتراض مرفوض/);
+    await setLanguage('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(i18n.t('common.wins', { count: 2 })).not.toMatch(/win/);
+    await setLanguage('en');
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+});
+
 describe('switching language', () => {
   beforeEach(() => window.localStorage.clear());
 
@@ -192,7 +223,7 @@ describe('switching language', () => {
   });
 
   it('ignores languages that are not enabled', async () => {
-    await setLanguage('ar');
+    await setLanguage('de');
     expect(i18n.language).toBe('en');
   });
 });

@@ -64,7 +64,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Tick() {
   return (
-    <span className="absolute top-1 right-1 flex items-center justify-center w-5 h-5 rounded-full bg-[#FFD43B]">
+    <span className="absolute top-1 end-1 flex items-center justify-center w-5 h-5 rounded-full bg-[#FFD43B]">
       <Check className="w-3 h-3 text-black" />
     </span>
   );
@@ -328,7 +328,7 @@ export default function AvatarCreator({ mode = 'signup', initialUsername = '', i
         </div>
 
         {/* options */}
-        <div className="space-y-5 max-h-[44dvh] overflow-y-auto pr-1">
+        <div className="space-y-5 max-h-[44dvh] overflow-y-auto pe-1">
           {tab === 'face' && (
             <>
               <PickGrid

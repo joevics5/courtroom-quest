@@ -65,6 +65,7 @@ export async function renderVerdictCard(info: VerdictCardInfo): Promise<Blob> {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas not supported');
+  ctx.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 

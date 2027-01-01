@@ -163,11 +163,11 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
           type="button"
           onClick={onCancel}
           aria-label={t('common.close')}
-          className="absolute top-3 right-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 active:bg-white/20 text-white touch-manipulation"
+          className="absolute top-3 end-3 z-10 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 active:bg-white/20 text-white touch-manipulation"
         >
           <X className="w-5 h-5" />
         </button>
-        <div className="flex items-center gap-2 mb-3 pr-12">
+        <div className="flex items-center gap-2 mb-3 pe-12">
           <FileText className="w-6 h-6 text-[#FFD43B]" />
           <span className="font-game text-2xl leading-none text-[#FFD43B]">{t('preview.caseFile')}</span>
         </div>
@@ -252,7 +252,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
                       <div key={e.id} className="bg-white/5 border border-white/10 rounded-lg overflow-hidden">
                         <button
                           onClick={() => hasDetail && toggleItem(e.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 text-left ${hasDetail ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'}`}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 text-start ${hasDetail ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'}`}
                         >
                           <span className="text-sm">
                             <span className="text-[#FFD43B] font-medium">{e.exhibit_label || t('preview.exhibit')}:</span>{' '}
@@ -293,7 +293,7 @@ export default function CasePreview({ caseId, caseTitle, caseText, defendantName
                       <div key={w.id} className="bg-white/5 border border-white/10 rounded-lg overflow-hidden">
                         <button
                           onClick={() => hasDetail && toggleItem(w.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 text-left ${hasDetail ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'}`}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 text-start ${hasDetail ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'}`}
                         >
                           <span className="text-sm">
                             <span className="text-white font-medium">{w.name}</span>{' '}

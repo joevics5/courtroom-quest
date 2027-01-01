@@ -44,12 +44,12 @@ export default function OpposingPlaybook({ playbook }: { playbook: Playbook }) {
               {a.how && <p className="text-sm text-slate-200"><span className="text-slate-400">How they put it: </span>{a.how}</p>}
               {a.involves.length > 0 && <p className="text-xs text-slate-400">Involves: {a.involves.join(', ')}</p>}
               {a.questions.length > 0 && (
-                <ul className="text-sm text-slate-200 list-disc pl-5 space-y-0.5">
+                <ul className="text-sm text-slate-200 list-disc ps-5 space-y-0.5">
                   {a.questions.map((q, j) => <li key={j}>{q}</li>)}
                 </ul>
               )}
               {a.yourAnswer && (
-                <p className="text-sm text-green-200 border-l-2 border-green-500/60 pl-3"><span className="text-green-300 font-medium">Your answer: </span>{a.yourAnswer}</p>
+                <p className="text-sm text-green-200 border-s-2 border-green-500/60 ps-3"><span className="text-green-300 font-medium">Your answer: </span>{a.yourAnswer}</p>
               )}
             </div>
           ))}
@@ -59,7 +59,7 @@ export default function OpposingPlaybook({ playbook }: { playbook: Playbook }) {
       {(p.weakPoints.length > 0 || p.exploitableFacts.length > 0) && (
         <Section icon={<ShieldAlert className="w-4 h-4" />} title="Weak points in your own theory">
           <div className={card}>
-            <ul className="text-sm text-slate-200 list-disc pl-5 space-y-1">
+            <ul className="text-sm text-slate-200 list-disc ps-5 space-y-1">
               {p.weakPoints.map((w, i) => <li key={`w${i}`}>{w}</li>)}
               {p.exploitableFacts.map((w, i) => <li key={`f${i}`}><span className="text-slate-400">Fact they can use: </span>{w}</li>)}
             </ul>
@@ -88,7 +88,7 @@ export default function OpposingPlaybook({ playbook }: { playbook: Playbook }) {
               <p className="text-sm text-white font-medium">{e.title}</p>
               {e.theirReading && <p className="text-sm text-slate-200"><span className="text-slate-400">Their reading: </span>{e.theirReading}</p>}
               {e.challenges.length > 0 && (
-                <ul className="text-sm text-slate-300 list-disc pl-5">{e.challenges.map((c, j) => <li key={j}>{c}</li>)}</ul>
+                <ul className="text-sm text-slate-300 list-disc ps-5">{e.challenges.map((c, j) => <li key={j}>{c}</li>)}</ul>
               )}
             </div>
           ))}
@@ -100,7 +100,7 @@ export default function OpposingPlaybook({ playbook }: { playbook: Playbook }) {
           {p.backfireQuestions.map((w, i) => (
             <div key={i} className={card}>
               <p className="text-sm text-white font-medium">{w.witness}</p>
-              <ul className="text-sm text-slate-300 list-disc pl-5">{w.questions.map((q, j) => <li key={j}>{q}</li>)}</ul>
+              <ul className="text-sm text-slate-300 list-disc ps-5">{w.questions.map((q, j) => <li key={j}>{q}</li>)}</ul>
             </div>
           ))}
         </Section>

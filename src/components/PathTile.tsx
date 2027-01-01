@@ -16,12 +16,12 @@ export default function PathTile({ onClick, icon, iconBg, title, badge, disabled
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`relative w-full flex items-center gap-4 rounded-2xl bg-black/65 border border-white/15 p-4 text-left backdrop-blur-sm border-b-[5px] border-b-white/25 transition-all ${
+      className={`relative w-full flex items-center gap-4 rounded-2xl bg-black/65 border border-white/15 p-4 text-start backdrop-blur-sm border-b-[5px] border-b-white/25 transition-all ${
         disabled ? 'opacity-50 cursor-not-allowed' : 'active:translate-y-1 active:border-b active:bg-black/80'
       }`}
     >
       {badge && (
-        <span className="absolute -top-2 right-4 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-white">
+        <span className="absolute -top-2 end-4 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-white">
           {badge}
         </span>
       )}

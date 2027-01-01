@@ -64,7 +64,7 @@ export default function TranscriptViewer({ events, caseTitle, onClose }: Transcr
           events.map((event, index) => (
             <div
               key={event.id || index}
-              className={`rounded-2xl bg-white/[0.05] border border-white/10 border-l-4 ${ROLE_BAR[event.speaker_role] || 'border-white/30'} p-3 sm:p-4`}
+              className={`rounded-2xl bg-white/[0.05] border border-white/10 border-s-4 ${ROLE_BAR[event.speaker_role] || 'border-white/30'} p-3 sm:p-4`}
             >
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">

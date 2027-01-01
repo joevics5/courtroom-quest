@@ -79,7 +79,7 @@ export default function AppealForm({ caseId, appealNumber, onSubmit, onClose }: 
                 type="button"
                 onClick={() => setReason(r.id)}
                 aria-pressed={reason === r.id}
-                className={`w-full text-left rounded-2xl border p-3 transition-colors touch-manipulation ${
+                className={`w-full text-start rounded-2xl border p-3 transition-colors touch-manipulation ${
                   reason === r.id ? 'border-[#FFD43B] bg-[#FFD43B]/10' : 'border-white/15 bg-white/[0.06]'
                 }`}
               >

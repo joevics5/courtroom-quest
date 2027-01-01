@@ -148,7 +148,7 @@ export function CaseFilePanel({ file, onView }: { file: CaseFileData; onView: (t
       {reliefLines.length > 0 && (
         <div className={BOX}>
           <h4 className={HEADING}>{t('casefile.relief')}</h4>
-          <ul className="list-disc pl-4 space-y-0.5 text-sm text-white/80">
+          <ul className="list-disc ps-4 space-y-0.5 text-sm text-white/80">
             {reliefLines.map((line, i) => <li key={i}>{line}</li>)}
           </ul>
         </div>

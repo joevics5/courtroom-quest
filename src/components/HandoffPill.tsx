@@ -23,7 +23,7 @@ export default function HandoffPill({
         <button
           type="button"
           onClick={onSkip}
-          className="ml-2 rounded-full bg-[#FFD43B] px-2.5 py-0.5 text-[11px] font-black text-black"
+          className="ms-2 rounded-full bg-[#FFD43B] px-2.5 py-0.5 text-[11px] font-black text-black"
         >
           SKIP
         </button>

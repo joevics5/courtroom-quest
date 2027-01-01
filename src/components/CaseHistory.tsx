@@ -95,7 +95,7 @@ export default function CaseHistory({ userId, onBack, onOpen }: CaseHistoryProps
           <li key={e.sessionId}>
             <button
               onClick={() => onOpen(e)}
-              className={`${PANEL_SOFT} w-full text-left p-4 transition-colors active:bg-white/10 touch-manipulation ${
+              className={`${PANEL_SOFT} w-full text-start p-4 transition-colors active:bg-white/10 touch-manipulation ${
                 e.won ? 'border-[#FFD43B]/40' : 'border-[#E5484D]/40'
               }`}
             >

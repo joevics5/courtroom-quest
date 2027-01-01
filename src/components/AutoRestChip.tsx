@@ -28,7 +28,7 @@ export default function AutoRestChip({ side, timeLabel, paused, onTogglePause, o
       <button
         type="button"
         onClick={onTogglePause}
-        className="flex items-center gap-1.5 rounded-full pl-2 pr-2.5 py-1 text-xs sm:text-sm active:bg-white/10"
+        className="flex items-center gap-1.5 rounded-full ps-2 pe-2.5 py-1 text-xs sm:text-sm active:bg-white/10"
         title={paused ? t('ui.resumeTitle') : t('ui.pauseTitle')}
         aria-label={paused ? t('ui.resumeAria') : t('ui.pauseAria')}
       >

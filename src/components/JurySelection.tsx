@@ -231,7 +231,7 @@ export default function JurySelection({ sessionId, maxJurors, onComplete, onBack
                   className={`relative rounded-full ring-2 ${isDefense ? 'ring-blue-400' : 'ring-red-400'}`}
                 >
                   <JurorAvatar seed={juror.id} name={juror.name} size="sm" />
-                  <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 rounded-full bg-black border border-white/40">
+                  <span className="absolute -top-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-black border border-white/40">
                     <X className="w-2.5 h-2.5 text-white" />
                   </span>
                 </button>

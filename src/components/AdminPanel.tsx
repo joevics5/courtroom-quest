@@ -292,7 +292,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     className="bg-slate-750 rounded-lg p-4 border border-slate-600"
                   >
                     <div className="flex items-start justify-between">
-                      <CaseThumb src={caseItem.image_url} className="mr-3" />
+                      <CaseThumb src={caseItem.image_url} className="me-3" />
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-white mb-1">
                           {caseItem.title}
@@ -314,7 +314,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                           )}
                         </div>
                       </div>
-                      <div className="flex gap-2 ml-4">
+                      <div className="flex gap-2 ms-4">
                         <label
                           title="Upload thumbnail"
                           className={`p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer ${uploadingFor === caseItem.id ? 'opacity-50 pointer-events-none' : ''}`}

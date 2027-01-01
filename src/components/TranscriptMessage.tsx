@@ -15,11 +15,11 @@ export interface TranscriptEvent {
 type Tone = 'judge' | 'prosecution' | 'defense' | 'witness' | 'evidence' | 'neutral';
 
 const TONES: Record<Tone, { name: string; ring: string; bar: string; chip: string }> = {
-  judge: { name: 'text-[#FFD43B]', ring: 'border-[#FFD43B]/70', bar: 'border-l-[#FFD43B]', chip: 'transcript.judge' },
-  prosecution: { name: 'text-[#FF7A7E]', ring: 'border-[#E5484D]/70', bar: 'border-l-[#E5484D]', chip: 'roles.prosecution' },
-  defense: { name: 'text-[#7FB2FF]', ring: 'border-[#3B82F6]/70', bar: 'border-l-[#3B82F6]', chip: 'roles.defense' },
-  witness: { name: 'text-[#5EEAD4]', ring: 'border-[#2EC4B6]/70', bar: 'border-l-[#2EC4B6]', chip: 'transcript.witness' },
-  evidence: { name: 'text-[#C4B5FD]', ring: 'border-[#8B5CF6]/70', bar: 'border-l-[#8B5CF6]', chip: 'invest.tabEvidence' },
+  judge: { name: 'text-[#FFD43B]', ring: 'border-[#FFD43B]/70', bar: 'border-s-[#FFD43B]', chip: 'transcript.judge' },
+  prosecution: { name: 'text-[#FF7A7E]', ring: 'border-[#E5484D]/70', bar: 'border-s-[#E5484D]', chip: 'roles.prosecution' },
+  defense: { name: 'text-[#7FB2FF]', ring: 'border-[#3B82F6]/70', bar: 'border-s-[#3B82F6]', chip: 'roles.defense' },
+  witness: { name: 'text-[#5EEAD4]', ring: 'border-[#2EC4B6]/70', bar: 'border-s-[#2EC4B6]', chip: 'transcript.witness' },
+  evidence: { name: 'text-[#C4B5FD]', ring: 'border-[#8B5CF6]/70', bar: 'border-s-[#8B5CF6]', chip: 'invest.tabEvidence' },
   neutral: { name: 'text-white/70', ring: 'border-white/25', bar: 'border-l-white/30', chip: '' }
 };
 
@@ -86,7 +86,7 @@ function TranscriptMessageBase({ event, avatars, prosecutorName, playerRole }: T
         )}
       </div>
       <div
-        className={`min-w-0 flex-1 rounded-2xl border border-white/10 border-l-4 ${style.bar} px-4 py-3 ${
+        className={`min-w-0 flex-1 rounded-2xl border border-white/10 border-s-4 ${style.bar} px-4 py-3 ${
           mine ? 'bg-white/[0.09]' : 'bg-black/45'
         }`}
       >
