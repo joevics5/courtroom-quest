@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { appConfirm } from '../../lib/appDialog';
 import { Plus, Trash2, Lock } from 'lucide-react';
 
@@ -70,7 +71,7 @@ export function Field({ name, value, onChange, blank, path = name }: FieldProps)
     return (
       <div className="border border-amber-700/50 bg-amber-900/10 rounded-lg p-3 space-y-3">
         <div className="flex items-center gap-2 text-amber-400 text-xs font-semibold uppercase tracking-wide">
-          <Lock className="w-3.5 h-3.5" /> Admin-only (hidden from players)
+          <Lock className="w-3.5 h-3.5" /> {i18n.t('fields.adminOnly')}
         </div>
         <Fields value={value} onChange={onChange} blank={blank} path={path} />
       </div>
@@ -189,17 +190,17 @@ export function ListEditor({ label, items, onChange, blank, title = autoTitle, p
           type="button" onClick={() => onChange([...items, blank()])}
           className="flex items-center gap-1 text-xs px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded"
         >
-          <Plus className="w-3 h-3" /> Add
+          <Plus className="w-3 h-3" /> {i18n.t('fields.add')}
         </button>
       </div>
-      {items.length === 0 && <p className="text-xs text-slate-500 italic">Nothing here yet.</p>}
+      {items.length === 0 && <p className="text-xs text-slate-500 italic">{i18n.t('fields.empty')}</p>}
       {items.map((item, i) => (
         <details key={i} open={defaultOpen} className="bg-slate-800/60 border border-slate-700 rounded-lg group">
           <summary className="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer text-sm text-white list-none">
             <span className="truncate">{title(item, i)}</span>
             <button
-              type="button" title="Delete"
-              onClick={async (e) => { e.preventDefault(); if (await appConfirm({ title: 'DELETE THIS ITEM?', message: 'It will be removed from the list.', confirmLabel: 'DELETE', cancelLabel: 'KEEP IT', tone: 'danger' })) onChange(items.filter((_, j) => j !== i)); }}
+              type="button" title={i18n.t('fields.delete')}
+              onClick={async (e) => { e.preventDefault(); if (await appConfirm({ title: i18n.t('fields.deleteTitle'), message: i18n.t('fields.deleteBody'), confirmLabel: i18n.t('fields.delete'), cancelLabel: i18n.t('builder.keepIt'), tone: 'danger' })) onChange(items.filter((_, j) => j !== i)); }}
               className="text-red-400 hover:text-red-300 p-1 shrink-0"
             >
               <Trash2 className="w-4 h-4" />
