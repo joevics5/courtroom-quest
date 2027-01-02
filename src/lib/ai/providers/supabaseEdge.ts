@@ -12,12 +12,13 @@ import type { AIRequest, AIResponse, AIProvider } from '../types';
 import { getAiUsageContext } from '../usageContext';
 import i18n from '@/i18n';
 import { aiLanguageInstruction } from '@/i18n/languages';
+import { caseNamesNote } from '@/lib/caseTranslations';
 
 /** Adds the player's language instruction (nothing for English). */
 function withLanguage(system: string, skip = false): string {
   if (skip) return system;
   const note = aiLanguageInstruction(i18n.resolvedLanguage || i18n.language);
-  return note ? `${system}\n\n${note}` : system;
+  return [system, note, caseNamesNote()].filter(Boolean).join('\n\n');
 }
 
 export class SupabaseEdgeProvider extends BaseAIProvider {

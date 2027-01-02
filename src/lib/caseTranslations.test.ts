@@ -122,3 +122,19 @@ describe('case translations', () => {
     expect(full.title).toBe('The Museum Theft');
   });
 });
+
+describe('localised names', () => {
+  it('shows the local names and tells the AI which English names they stand for', async () => {
+    const { caseNamesNote } = await import('./caseTranslations');
+    locale = 'es';
+    clearCaseTranslationCache();
+    for (const key of Object.keys(rows)) delete rows[key];
+    rows['c-names|es'] = { data: { names: { 'Maya Chen': 'Marta Cruz' }, case: { defendant_name: 'Marta Cruz' }, witnesses: { w1: { name: 'Marta Cruz' } } } };
+    const out: any = await localizeCaseDetails({ id: 'c-names', defendant_name: 'Maya Chen', witnesses: [{ id: 'w1', name: 'Maya Chen' }], evidence: [] } as any, 'es');
+    expect(out.defendant_name).toBe('Marta Cruz');
+    expect(out.witnesses[0].name).toBe('Marta Cruz');
+    expect(caseNamesNote()).toContain('Maya Chen = Marta Cruz');
+    locale = 'en';
+    expect(caseNamesNote()).toBe('');
+  });
+});

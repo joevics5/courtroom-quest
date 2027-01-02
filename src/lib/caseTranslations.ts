@@ -22,10 +22,25 @@ export interface CaseTranslationData {
   case?: CaseText;
   witnesses?: Record<string, WitnessText>;
   evidence?: Record<string, EvidenceText>;
+  /** English name to the name used in this language, for people whose names were changed. */
+  names?: Record<string, string>;
 }
 
-export const CASE_TEXT_KEYS = ['title', 'subtitle', 'description', 'requested_relief'] as const;
-export const WITNESS_TEXT_KEYS = ['role', 'background', 'base_testimony', 'occupation', 'relationship'] as const;
+let activeNames: Record<string, string> = {};
+
+/** Tells the AI which local names match the English ones in its private case notes. Empty when no names changed. */
+export function caseNamesNote(): string {
+  const pairs = Object.entries(activeNames).filter(([from, to]) => from !== to);
+  if (!targetLanguage() || pairs.length === 0) return '';
+  return (
+    'NAMES: In this case the players know some people by different names from the ones in the private notes. ' +
+    'Treat each pair as the same person and always use the second name: ' +
+    pairs.map(([from, to]) => `${from} = ${to}`).join('; ') + '.'
+  );
+}
+
+export const CASE_TEXT_KEYS = ['title', 'subtitle', 'description', 'requested_relief', 'defendant_name'] as const;
+export const WITNESS_TEXT_KEYS = ['name', 'role', 'background', 'base_testimony', 'occupation', 'relationship'] as const;
 export const EVIDENCE_TEXT_KEYS = ['exhibit_label', 'title', 'description', 'content', 'file_data', 'tags'] as const;
 
 /**
@@ -114,6 +129,7 @@ export async function localizeCases<T extends Case>(cases: T[], lang = targetLan
 /** One case with its witnesses and evidence, in the player's language. */
 export async function localizeCaseDetails<T extends Case & { evidence: Evidence[]; witnesses: Witness[] }>(c: T, lang = targetLanguage()): Promise<T> {
   const data = await getCaseTranslation(c.id, lang);
+  activeNames = data?.names || {};
   if (!data) return c;
   return { ...localizeCase(c, data), evidence: localizeEvidence(c.evidence, data), witnesses: localizeWitnesses(c.witnesses, data) };
 }
